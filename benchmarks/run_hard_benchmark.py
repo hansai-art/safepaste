@@ -87,15 +87,19 @@ def run_pipeline(
 
 def score_and_hits(
     gold: list[dict], preds: list[Detection]
-) -> tuple[dict[str, dict[str, int]], list[bool]]:
-    """回傳 (per-type tp/fp/fn, 每個 gold entity 是否被命中)。
+) -> tuple[dict[str, dict[str, int]], list[bool], list[Detection]]:
+    """回傳 (per-type tp/fp/fn, 每個 gold entity 是否被命中, 假陽性明細)。
 
     寬鬆評分：type 相同且 span 重疊即算命中。逐一預測掃描未用過的 gold（依序），
     命中就佔用該 gold（避免同一實體被多筆重疊預測灌水成多個 TP）；
     未被佔用的 gold 記為該 type 的 FN，同時作為殘留分析與 group 覆蓋率計算的依據。
+
+    假陽性要逐筆回傳而不是只給總數：那是人工複核（第四道防線）要多看幾眼的東西，
+    只給一個數字沒辦法判斷是「無害的泛稱部門名」還是「規則設計壞掉到處誤配」。
     """
     stats: dict[str, dict[str, int]] = defaultdict(lambda: {"tp": 0, "fp": 0, "fn": 0})
     used: set[int] = set()
+    false_positives: list[Detection] = []
     for det in preds:
         etype = det.entity_type.value
         hit_idx = None
@@ -107,6 +111,7 @@ def score_and_hits(
                 break
         if hit_idx is None:
             stats[etype]["fp"] += 1
+            false_positives.append(det)
         else:
             used.add(hit_idx)
             stats[etype]["tp"] += 1
@@ -114,7 +119,7 @@ def score_and_hits(
     for i, g in enumerate(gold):
         if not hits[i]:
             stats[g["type"]]["fn"] += 1
-    return stats, hits
+    return stats, hits, false_positives
 
 
 def group_coverage(gold: list[dict], hits: list[bool]) -> dict[str, bool]:
@@ -204,6 +209,8 @@ def main() -> int:
     residuals: list[dict] = []
     # 未完全覆蓋的 group 明細（combined 設定）
     uncovered_groups: list[dict] = []
+    # 假陽性明細（combined 設定）：人工複核多出來的雜訊，要看得到才知道值不值得
+    false_positives: list[dict] = []
 
     start = time.monotonic()
     for doc in docs:
@@ -211,11 +218,21 @@ def main() -> int:
         doc_hits: dict[str, list[bool]] = {}
         for setting in SETTINGS:
             preds = run_pipeline(doc_id, text, detectors, ner_engine if ner_ready else None, setting)
-            stats, hits = score_and_hits(gold, preds)
+            stats, hits, fps = score_and_hits(gold, preds)
             merge_stats(setting_stats[setting], stats)
             doc_hits[setting] = hits
             cov = group_coverage(gold, hits)
             setting_group_flags[setting].extend(cov.values())
+            if setting == "combined":
+                false_positives.extend(
+                    {
+                        "doc_id": doc_id,
+                        "text": det.span.text,
+                        "type": det.entity_type.value,
+                        "detector": det.detector_name,
+                    }
+                    for det in fps
+                )
 
         combined_hits = doc_hits["combined"]
         cov_combined = group_coverage(gold, combined_hits)
@@ -414,6 +431,35 @@ def main() -> int:
             )
             out.append(f"| {ug['doc_id']} | {ug['entity_group']} | {mention_str} |")
         out.append("")
+
+    out.append("## 假陽性清單（combined 設定）")
+    out.append("")
+    out.append(
+        "被標成敏感、但標準答案裡沒有的字串。這些不影響安全性（多蓋幾個字而已），"
+        "但會變成第四道防線多看幾眼的雜訊，所以要逐筆看得到：如果都是泛稱部門名這類"
+        "無害誤判就算了，如果同一個字串到處誤配，那是規則設計壞掉。"
+    )
+    out.append("")
+    if not false_positives:
+        out.append("（無）")
+    else:
+        counts: dict[str, int] = defaultdict(int)
+        for fp in false_positives:
+            counts[fp["text"]] += 1
+        out.append(f"共 {len(false_positives)} 筆，去重後 {len(counts)} 個不同字串。")
+        out.append("")
+        out.append("| 字串 | 次數 | 類型 | 來源 | 出現文件 |")
+        out.append("|---|---|---|---|---|")
+        seen: dict[str, dict] = {}
+        for fp in false_positives:
+            seen.setdefault(fp["text"], {"type": fp["type"], "detector": fp["detector"], "docs": []})
+            seen[fp["text"]]["docs"].append(fp["doc_id"])
+        for text, info in sorted(seen.items(), key=lambda kv: -counts[kv[0]]):
+            docs_str = "、".join(sorted(set(info["docs"])))
+            out.append(
+                f"| {text} | {counts[text]} | {info['type']} | {info['detector']} | {docs_str} |"
+            )
+    out.append("")
 
     out.append("## 執行資訊")
     out.append("")

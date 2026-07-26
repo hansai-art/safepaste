@@ -327,7 +327,7 @@ def main() -> int:
         doc_id, text, gold = doc["doc_id"], doc["text"], doc["entities"]
 
         baseline_preds = _rhb.run_pipeline(doc_id, text, detectors, ner_engine if ner_ready else None, "combined")
-        base_stats, base_hits = _rhb.score_and_hits(gold, baseline_preds)
+        base_stats, base_hits, _ = _rhb.score_and_hits(gold, baseline_preds)
         _rhb.merge_stats(baseline_stats, base_stats)
         base_cov = _rhb.group_coverage(gold, base_hits)
         baseline_group_flags.extend(base_cov.values())
@@ -336,7 +336,7 @@ def main() -> int:
         all_records[doc_id] = records
 
         combined_preds = _rhb.resolve_overlaps(list(baseline_preds) + list(new_dets))
-        var_stats, var_hits = _rhb.score_and_hits(gold, combined_preds)
+        var_stats, var_hits, _ = _rhb.score_and_hits(gold, combined_preds)
         _rhb.merge_stats(variant_stats, var_stats)
         var_cov = _rhb.group_coverage(gold, var_hits)
         variant_group_flags.extend(var_cov.values())
