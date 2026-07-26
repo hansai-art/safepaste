@@ -110,7 +110,7 @@ def main():
 
             # (3) overlap
             spans.sort()
-            for (s1, e1, _, i1), (s2, e2, _, i2) in zip(spans, spans[1:]):
+            for (s1, e1, _, i1), (s2, e2, _, i2) in zip(spans, spans[1:], strict=False):
                 if s2 < e1:
                     errors.append(
                         f"{rid}: entity[{i1}] ({s1},{e1}) overlaps entity[{i2}] ({s2},{e2})")
@@ -148,11 +148,8 @@ def main():
         if actual != target:
             errors.append(f"category {cat}: {actual} sentences, target {target}")
         print(f"{label:<28}{actual:>6}{target:>6}  {mark}")
-    unknown_cats = set(cat_counts) - set(TARGETS) - {"(none)"}
     if "(none)" in cat_counts:
         errors.append(f"{cat_counts['(none)']} records missing category field")
-    for c in unknown_cats:
-        pass  # already reported per-record
     print("=" * 60)
 
     if errors:
