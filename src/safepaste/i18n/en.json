@@ -108,6 +108,7 @@
   "review.entities.reject": "Reject",
   "review.entities.overrideCode": "Change code",
   "review.entities.addVariant": "Add alias",
+  "review.entities.removeVariant": "Remove this alias",
   "review.entities.overridePrompt": "Enter a new code",
   "review.entities.variantPrompt": "Enter an alias (another spelling of the same entity)",
   "review.entities.variants": "Aliases",

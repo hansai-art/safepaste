@@ -108,6 +108,7 @@
   "review.entities.reject": "拒絕",
   "review.entities.overrideCode": "改代碼",
   "review.entities.addVariant": "加別名",
+  "review.entities.removeVariant": "移除這個別名",
   "review.entities.overridePrompt": "輸入新代碼",
   "review.entities.variantPrompt": "輸入別名（同一實體的其他寫法）",
   "review.entities.variants": "別名",

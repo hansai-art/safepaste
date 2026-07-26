@@ -161,6 +161,39 @@ class TestGuards:
         assert preview.status_code == 200
         assert "宏發精密" not in preview.text
 
+    def test_variant_can_be_added_and_removed(self, api_client, no_engines, tmp_path):
+        """自動產生的別名可能掛錯，複核者要能只拿掉那一條，不必拒絕整個實體。"""
+        pid = api_client.post("/api/projects", json={"name": "p"}).json()["project_id"]
+        src = tmp_path / "v.txt"
+        src.write_text("宏發精密的報價已收到，宏發下週回覆。", encoding="utf-8")
+        with src.open("rb") as fh:
+            doc_id = api_client.post(
+                f"/api/projects/{pid}/documents", files={"file": ("v.txt", fh, "text/plain")}
+            ).json()["doc_id"]
+        run_id = api_client.post(f"/api/projects/{pid}/documents/{doc_id}/run").json()["run_id"]
+        _wait_run(api_client, run_id)
+
+        review = api_client.post(
+            f"/api/projects/{pid}/documents/{doc_id}/manual",
+            json={"block_id": "b0", "start": 0, "end": 4, "entity_type": "ORG"},
+        ).json()
+        entity_id = next(e["entity_id"] for e in review["entries"] if e["canonical"] == "宏發精密")
+        url = f"/api/projects/{pid}/entities/{entity_id}/action?doc_id={doc_id}"
+
+        added = api_client.post(url, json={"action": "add_variant", "value": "宏發"}).json()
+        assert "宏發" in next(e for e in added["entries"] if e["entity_id"] == entity_id)["variants"]
+
+        removed = api_client.post(url, json={"action": "remove_variant", "value": "宏發"}).json()
+        entry = next(e for e in removed["entries"] if e["entity_id"] == entity_id)
+        assert entry["variants"] == []
+        assert entry["canonical"] == "宏發精密"  # 只掉別名，實體本身還在
+
+        assert api_client.post(url, json={"action": "remove_variant"}).status_code == 400
+        assert (
+            api_client.post(url, json={"action": "remove_variant", "value": "不存在"}).status_code
+            == 409
+        )
+
 
 class TestI18nAndSettings:
     def test_i18n_langs(self, api_client):

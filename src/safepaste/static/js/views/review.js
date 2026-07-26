@@ -49,9 +49,16 @@ function entityRow(e) {
       </div>
       ${
         e.variants && e.variants.length
-          ? `<div class="entity-variants">${esc(t('review.entities.variants'))}：${esc(
-              e.variants.join('、'),
-            )}</div>`
+          ? `<div class="entity-variants">${esc(t('review.entities.variants'))}：${e.variants
+              .map(
+                (v) =>
+                  `<span class="variant-chip">${esc(v)}<button class="variant-drop" data-action="remove_variant" data-variant="${esc(
+                    v,
+                  )}" title="${esc(t('review.entities.removeVariant'))}" aria-label="${esc(
+                    t('review.entities.removeVariant'),
+                  )}：${esc(v)}">×</button></span>`,
+              )
+              .join('')}</div>`
           : ''
       }
       <div class="entity-actions">
@@ -211,6 +218,11 @@ function wireEvents(root, pid, docId, data) {
     const row = btn.closest('.entity-row');
     const entityId = row.dataset.eid;
     const action = btn.dataset.action;
+    if (action === 'remove_variant') {
+      // 自動產生的別名可能掛錯，直接拿掉那一條，不必為此拒絕整個實體
+      await entityAction(root, pid, docId, entityId, action, btn.dataset.variant);
+      return;
+    }
     if (action === 'override_code' || action === 'add_variant') {
       const promptKey =
         action === 'override_code' ? 'review.entities.overridePrompt' : 'review.entities.variantPrompt';

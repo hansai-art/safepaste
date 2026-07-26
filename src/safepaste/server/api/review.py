@@ -92,6 +92,10 @@ def entity_action(
             if not req.value:
                 raise HTTPException(400, "缺少別名")
             store.add_variant(entity_id, req.value)
+        elif req.action == "remove_variant":
+            if not req.value:
+                raise HTTPException(400, "缺少別名")
+            store.remove_variant(entity_id, req.value)
         else:
             raise HTTPException(400, f"未知動作：{req.action}")
     except KeyError as exc:

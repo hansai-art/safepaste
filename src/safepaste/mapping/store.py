@@ -114,6 +114,18 @@ class MappingStore:
             target.updated_at = datetime.now(UTC)
         return target
 
+    def remove_variant(self, entity_id: str, variant: str) -> MappingEntry:
+        """移除一個變體。自動產生的變體可能掛錯（把職稱當人名之類），複核者要能只
+        拿掉那一條，而不是為了它把整個實體拒絕掉、連真名的遮蔽一起失去。"""
+        target = self._get(entity_id)
+        norm = normalize(variant)
+        remaining = [v for v in target.variants if normalize(v) != norm]
+        if len(remaining) == len(target.variants):
+            raise ValueError(f"找不到變體「{variant}」")
+        target.variants = remaining
+        target.updated_at = datetime.now(UTC)
+        return target
+
     def set_status(self, entity_id: str, status: str) -> MappingEntry:
         if status not in _STATUSES:
             raise ValueError(f"非法 status：{status}")

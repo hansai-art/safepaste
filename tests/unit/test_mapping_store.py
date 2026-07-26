@@ -55,6 +55,38 @@ class TestAddVariant:
             store.add_variant(other.entity_id, "王測明")
 
 
+class TestRemoveVariant:
+    def test_removes_only_the_named_variant(self, store):
+        entry = store.get_or_assign("林測芳", EntityType.PERSON, DetectionSource.NER, "d1")
+        store.add_variant(entry.entity_id, "林經理")
+        store.add_variant(entry.entity_id, "測芳")
+
+        after = store.remove_variant(entry.entity_id, "林經理")
+
+        assert after.variants == ["測芳"]
+        assert after.canonical == "林測芳"
+        assert after.status == "pending"
+
+    def test_unknown_variant_raises(self, store):
+        entry = store.get_or_assign("林測芳", EntityType.PERSON, DetectionSource.NER, "d1")
+        with pytest.raises(ValueError):
+            store.remove_variant(entry.entity_id, "沒有這條")
+
+    def test_removed_variant_stops_being_swept(self, store):
+        """移掉錯誤別名後，回掃就不該再蓋它 — 否則複核者的決定等於沒作用。"""
+        from safepaste.sweep.residual import sweep_residuals
+
+        entry = store.get_or_assign("黃測賢", EntityType.PERSON, DetectionSource.NER, "d1")
+        store.add_variant(entry.entity_id, "主管")
+        text = "部門主管會議由黃測賢主持。"
+        assert any(h.matched_variant == "主管" for h in sweep_residuals(text, store.active_entries()))
+
+        store.remove_variant(entry.entity_id, "主管")
+
+        hits = sweep_residuals(text, store.active_entries())
+        assert [h.matched_variant for h in hits] == ["黃測賢"]
+
+
 class TestStatus:
     def test_status_filters(self, store):
         a = store.get_or_assign("王測明", EntityType.PERSON, DetectionSource.NER, "d1")

@@ -476,6 +476,8 @@ export async function mockRequest(method, path, body) {
     else if (action === 'reject') e.status = 'rejected';
     else if (action === 'override_code' && body.value) e.code = body.value;
     else if (action === 'add_variant' && body.value) e.variants.push(body.value);
+    else if (action === 'remove_variant' && body.value)
+      e.variants = e.variants.filter((v) => v !== body.value);
     e.updated_at = NOW;
     return delay(syncReview());
   }
