@@ -93,6 +93,21 @@ def build_ner_engine():
     return None
 
 
+def resolve_model_tag(wanted: str, installed: list[str]) -> str | None:
+    """比對模型名，容忍 Ollama 的 tag 後綴。
+
+    設定寫「phi4-mini」，`ollama list` 回「phi4-mini:latest」，直接字串比對會誤判
+    為未安裝，讓第三道防線無聲降級。回傳實際可用的完整名稱，找不到回 None。
+    """
+    if wanted in installed:
+        return wanted
+    base = wanted.split(":", 1)[0]
+    for name in installed:
+        if name.split(":", 1)[0] == base:
+            return name
+    return None
+
+
 def build_llm_reviewer():
     """回傳可用的本地 LLM 複核器；不可用回 None（上層標 degraded_llm）。"""
     settings = get_settings()
@@ -107,10 +122,11 @@ def build_llm_reviewer():
             log.warning("Ollama 未執行，LLM 複核降級")
             return None
         model = str(settings["llm_model"]) or recommended_llm_model()
-        if model not in client.list_models():
+        resolved = resolve_model_tag(model, client.list_models())
+        if resolved is None:
             log.warning("模型 %s 未安裝，LLM 複核降級", model)
             return None
-        return OllamaReviewer(client, model)
+        return OllamaReviewer(client, resolved)
     except (ImportError, AttributeError, OSError) as exc:
         log.warning("LLM 複核不可用：%s", exc)
         return None
