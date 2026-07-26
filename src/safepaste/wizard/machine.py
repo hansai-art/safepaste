@@ -51,7 +51,7 @@ COMPONENTS: list[dict[str, str]] = [
     {
         "key": "ner",
         "name": "GLiNER 偵測模型",
-        "size": "約 350 MB",
+        "size": "約 553 MB",
         "license": "Apache-2.0",
         "location": "~/.safepaste/models",
         "purpose": "辨識人名、公司名、地名（第一道防線）",

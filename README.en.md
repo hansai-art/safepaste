@@ -43,6 +43,23 @@ Any single detector will miss things, so there are four layers:
 
 **Detection is never claimed to be 100%**: research on comparable architectures ([PAPILLON](https://arxiv.org/abs/2410.17127)) reports roughly 7.5% residual leakage in the best case. That is exactly why line 4 is a human.
 
+### Measured numbers
+
+The model half of defense line 1, measured on 120 fictional Traditional Chinese business sentences ([golden set](benchmarks/golden_set/zh_tw_golden.jsonl)):
+
+| Type | Precision | Recall | F1 |
+|---|---|---|---|
+| Person | 0.820 | 0.962 | 0.885 |
+| Organization | 0.778 | 0.757 | 0.767 |
+| Location | 0.810 | 1.000 | 0.895 |
+| **Overall** | 0.799 | 0.860 | **0.828** |
+
+(Overlap counts as a hit; strict span scoring in [benchmarks/results.md](benchmarks/results.md).)
+
+**How to read this**: organization recall is 0.757, so roughly one company name in four is missed by the model. That is not a bug report, it is why the other three lines exist. Taiwan ID numbers, phone numbers, and emails go through rules with statutory checksums and are deterministic, so they are not in this table.
+
+About 320 ms per sentence on CPU.
+
 ## Install
 
 ### macOS
@@ -72,7 +89,7 @@ The wizard tells you exactly **what will be downloaded, how big, under which lic
 |---|---|---|---|
 | Ollama | ~200 MB | MIT | Runs the review model on your machine |
 | Review model (recommended by RAM) | 2.5 - 7.6 GB | Apache-2.0 / MIT | Defense line 3 |
-| GLiNER detection model | ~350 MB | Apache-2.0 | Name detection in defense line 1 |
+| GLiNER detection model | ~553 MB | Apache-2.0 | Name detection in defense line 1 |
 
 You can decline the review model entirely. The tool still works, and the UI keeps reminding you that line 3 is off.
 

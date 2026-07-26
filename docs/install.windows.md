@@ -6,7 +6,7 @@
 
 - Windows 10/11（64-bit）
 - 記憶體 8 GB 以上（LLM 複核建議 16 GB）
-- 磁碟空間：工具本體 < 100 MB、NER 模型約 350 MB、複核模型 2.5 GB（phi4-mini）到 7.6 GB（gemma4:12b）
+- 磁碟空間：工具本體 < 100 MB、NER 模型約 553 MB、複核模型 2.5 GB（phi4-mini）到 7.6 GB（gemma4:12b）
 
 ## 步驟
 
@@ -40,7 +40,7 @@ safepaste
 
 - **Ollama**（MIT 授權）：精靈提供官方 `OllamaSetup.exe` 下載連結，雙擊安裝（不需系統管理員權限），完成後回到精靈按「繼續」
 - **複核模型**（依你的記憶體自動推薦）：透過 Ollama 自動下載
-- **NER 偵測模型** GLiNER multi（Apache-2.0，約 350 MB）：自動下載
+- **NER 偵測模型** GLiNER multi（Apache-2.0，約 553 MB）：自動下載
 
 拒絕安裝 Ollama 也能使用：第三道防線（LLM 複核）會停用，介面會持續顯示降級警示。
 
