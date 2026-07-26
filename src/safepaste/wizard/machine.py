@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import platform
 import threading
 from collections.abc import Callable
 from enum import StrEnum
@@ -215,11 +216,19 @@ class WizardMachine:
 
         def job() -> None:
             try:
-                ollama_install.install_macos(self._progress)
-                self._goto(WizardState.OLLAMA_START, "Ollama 安裝完成", 1.0)
+                ollama_install.install(self._progress)
             except ollama_install.OllamaInstallError as exc:
                 self.detail = ollama_install.manual_instructions()
                 raise RuntimeError(f"自動安裝失敗，請改用手動安裝：{exc}") from exc
+
+            if platform.system() == "Windows":
+                # Windows 沒有經查證可信的靜默安裝管道：install() 只負責下載並開啟
+                # 安裝視窗，留在 OLLAMA_INSTALL 狀態等使用者點完精靈後按「我裝好了」
+                # （manual_done action，會重新用 is_installed() 偵測）。
+                self.message = ollama_install.WINDOWS_INSTALL_LAUNCHED_MSG
+                self.progress = 1.0
+            else:
+                self._goto(WizardState.OLLAMA_START, "Ollama 安裝完成", 1.0)
 
         self._background(job)
 

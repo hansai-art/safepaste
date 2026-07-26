@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ctypes
 import platform
 import shutil
 import subprocess
@@ -10,8 +11,34 @@ from pathlib import Path
 from safepaste.constants import LLM_MODEL_BY_RAM
 
 
+class _MemoryStatusEx(ctypes.Structure):
+    """對應 Win32 MEMORYSTATUSEX，只在 Windows 上真正被呼叫。"""
+
+    _fields_ = [
+        ("dwLength", ctypes.c_ulong),
+        ("dwMemoryLoad", ctypes.c_ulong),
+        ("ullTotalPhys", ctypes.c_ulonglong),
+        ("ullAvailPhys", ctypes.c_ulonglong),
+        ("ullTotalPageFile", ctypes.c_ulonglong),
+        ("ullAvailPageFile", ctypes.c_ulonglong),
+        ("ullTotalVirtual", ctypes.c_ulonglong),
+        ("ullAvailVirtual", ctypes.c_ulonglong),
+        ("sullAvailExtendedVirtual", ctypes.c_ulonglong),
+    ]
+
+
+def _windows_total_ram_gb() -> int:
+    """用 GlobalMemoryStatusEx（Win32 API）取得實體記憶體，標準庫 ctypes 呼叫，免加依賴。"""
+    stat = _MemoryStatusEx()
+    stat.dwLength = ctypes.sizeof(_MemoryStatusEx)
+    ptr = ctypes.pointer(stat)
+    ctypes.windll.kernel32.GlobalMemoryStatusEx(ptr)  # type: ignore[attr-defined]
+    return int(stat.ullTotalPhys) // (1024**3)
+
+
 def total_ram_gb() -> int:
-    if platform.system() == "Darwin":
+    system = platform.system()
+    if system == "Darwin":
         try:
             out = subprocess.run(
                 ["sysctl", "-n", "hw.memsize"], capture_output=True, text=True, timeout=5
@@ -20,6 +47,11 @@ def total_ram_gb() -> int:
                 return int(out.stdout.strip()) // (1024**3)
         except (OSError, subprocess.SubprocessError):
             pass
+    elif system == "Windows":
+        try:
+            return _windows_total_ram_gb()
+        except (OSError, ValueError, AttributeError):
+            return 0
     try:
         import os
 
@@ -29,6 +61,8 @@ def total_ram_gb() -> int:
 
 
 def free_disk_gb(path: Path | None = None) -> int:
+    # Path.home() 在 Windows 上讀 USERPROFILE 環境變數，跨平台可用；
+    # shutil.disk_usage 本身也是跨平台標準庫函式。
     target = path or Path.home()
     try:
         return shutil.disk_usage(target).free // (1024**3)
