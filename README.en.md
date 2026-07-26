@@ -1,0 +1,130 @@
+# safepaste 安心貼
+
+**Paste confidential documents to AI, safely.**
+
+Keep client names, tax IDs, and national ID numbers on your own machine. Send only a coded version to cloud AI, then restore the real names from the reply, locally.
+
+[繁體中文](README.md) ・ [Product spec](docs/PRD.md) ・ [Threat model](docs/threat-model.md)
+
+![Review page](docs/images/03-review.png)
+
+---
+
+## What it does
+
+You want AI to analyze a client contract, but pasting the original means the data has left your company.
+
+safepaste swaps sensitive entities for codes on your machine first:
+
+```
+Original   宏發精密工業股份有限公司的王測明經理表示，本季營收成長 12%
+        ↓  processed locally, no network
+Coded      公司A 的 客戶A 經理表示，本季營收成長 12%
+        ↓  you paste it into ChatGPT / Claude / Gemini yourself
+AI reply   建議與 公司A 重新議約，並確認 客戶A 的授權範圍
+        ↓  paste back, restored locally
+Result     建議與宏發精密工業股份有限公司重新議約，並確認王測明經理的授權範圍
+```
+
+The mapping table never leaves your computer.
+
+## Four defense lines
+
+Any single detector will miss things, so there are four layers:
+
+| Line | What it does | Nature |
+|---|---|---|
+| 1. Rules + model detection | Taiwan national ID, unified business number (with statutory checksum validation), mobile, landline, email, credit card, bank account, plus an NER model for person / organization / location names | Broad coverage, will miss some |
+| 2. Mapping sweep | Re-scans the replaced text for every real name and alias in the mapping; fixes residuals in place and flags them | Pure code, deterministic |
+| 3. Local AI review | A local model reads the *replaced* text to find leftover sensitive strings, and plays attacker to list contextual clues that could still re-identify someone | Advisory only, never a gate |
+| 4. Human confirmation | Everything is marked in the UI for item-by-item approval; export is blocked while anything is pending | Final safety valve |
+
+**Restoration is 100% reliable**: replacement and restoration are pure deterministic code. The local model only advises; it never touches either.
+
+**Detection is never claimed to be 100%**: research on comparable architectures ([PAPILLON](https://arxiv.org/abs/2410.17127)) reports roughly 7.5% residual leakage in the best case. That is exactly why line 4 is a human.
+
+## Install
+
+### macOS
+
+```bash
+# 1. Install uv
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# 2. Install safepaste
+uv tool install git+https://github.com/hansai-art/safepaste
+
+# 3. Run (opens your browser)
+safepaste
+```
+
+### Windows
+
+See [the Windows guide](docs/install.windows.md). Note: the automated flow is fully tested on macOS; the Windows steps follow the vendors' documentation but have not been verified step by step yet.
+
+### First launch: setup wizard
+
+![Setup wizard](docs/images/02-wizard.png)
+
+The wizard tells you exactly **what will be downloaded, how big, under which license, and where it goes**, and waits for your consent:
+
+| Component | Size | License | Purpose |
+|---|---|---|---|
+| Ollama | ~200 MB | MIT | Runs the review model on your machine |
+| Review model (recommended by RAM) | 2.5 - 7.6 GB | Apache-2.0 / MIT | Defense line 3 |
+| GLiNER detection model | ~350 MB | Apache-2.0 | Name detection in defense line 1 |
+
+You can decline the review model entirely. The tool still works, and the UI keeps reminding you that line 3 is off.
+
+## Using it
+
+**1. Drop a file in**
+
+![Home](docs/images/01-home.png)
+
+Full round-trip for `.docx`, `.xlsx`, `.txt`, `.md`. PDFs can be read in, but since PDF is a layout format that cannot be edited in place, the export is a text file.
+
+**2. Review**
+
+The original text with detections marked on the left, item-by-item approval on the right. Red is pending, green approved, orange is what the local AI thinks was missed, yellow is a re-identification risk note. Select text with your mouse to tag anything the detectors missed.
+
+**3. Export and paste into any AI**
+
+![Export](docs/images/04-export.png)
+
+Copy the coded text and paste it wherever you like. The tool never sends anything itself: it makes no outbound requests at all, so you decide who sees it.
+
+**4. Paste the AI's reply back to restore**
+
+![Restore](docs/images/05-restore.png)
+
+## Honest limits
+
+Know these before you recommend the tool to a security team:
+
+1. **Detection misses things.** Rules and models both. That is why a human reviews.
+2. **Context can give it away.** Replacing a name with "公司A" does not help if the text says "the world's largest foundry". Line 3 flags such clues but cannot catch them all.
+3. **If the numbers themselves are the secret, renaming does not protect them.** Revenue and cost figures go out as-is.
+4. **A compromised machine is out of scope.** The mapping lives in your home directory; pair this with full-disk encryption.
+
+The accurate pitch is "greatly reduces the exposure surface and shows you the residual risk", not "zero risk".
+
+## Privacy and network behavior
+
+- **Zero outbound requests** during analysis. Binds to `127.0.0.1` only.
+- The only network activity is downloading model components during setup, each with explicit consent.
+- The mapping table lives in `~/.safepaste/`. Never uploaded, never committed.
+
+## Tech
+
+Python 3.12 + FastAPI, with a dependency-free vanilla JavaScript front end (no build step; an offline tool should not drag in a package tree).
+
+Detection combines hand-written Taiwan format rules (including the statutory checksum algorithms) with [GLiNER](https://github.com/urchade/GLiNER). Review runs on [Ollama](https://github.com/ollama/ollama). Document handling uses python-docx / openpyxl / pdfplumber / pypdfium2, all MIT or Apache licensed (AGPL PyMuPDF is deliberately avoided).
+
+See [NOTICE.md](NOTICE.md) for attributions.
+
+## License
+
+MIT. Currently free for any company to use.
+
+The CKIP Chinese model is an optional component under GPL-3.0, which differs from this project's MIT license; the UI explains this and asks for separate consent before enabling it.
