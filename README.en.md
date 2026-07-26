@@ -54,11 +54,26 @@ The model half of defense line 1, measured on 120 fictional Traditional Chinese 
 | Location | 0.810 | 1.000 | 0.895 |
 | **Overall** | 0.799 | 0.860 | **0.828** |
 
-(Overlap counts as a hit; strict span scoring in [benchmarks/results.md](benchmarks/results.md).)
+(Default GLiNER engine; overlap counts as a hit; strict span scoring in [benchmarks/results.md](benchmarks/results.md).)
 
 **How to read this**: organization recall is 0.757, so roughly one company name in four is missed by the model. That is not a bug report, it is why the other three lines exist. Taiwan ID numbers, phone numbers, and emails go through rules with statutory checksums and are deterministic, so they are not in this table.
 
 About 320 ms per sentence on CPU.
+
+### For higher coverage: add CKIP
+
+Settings can add Academia Sinica's CKIP Chinese model, which runs **alongside** the default model and unions the results rather than replacing it. The two models fail on different categories, so the union is never worse than either alone in any category:
+
+| Recall by type | Default GLiNER | CKIP only | Union |
+|---|---|---|---|
+| Person | 0.962 | 0.923 | **1.000** |
+| Organization | 0.757 | 0.811 | **0.824** |
+| Location | **1.000** | 0.824 | **1.000** |
+| Total misses | 20 | 21 | **13** |
+
+The cost, stated plainly: false positives go from 31 to 38 across the 120 sentences, and per-sentence time from 320 ms to 450 ms. That trade favours redaction, because a miss leaks real data while an over-match only covers a few extra characters, and defense line 4 lets a human undo over-matches.
+
+CKIP is GPL-3.0, unlike this tool's MIT license, so it is optional, not installed by default, and the interface explains the difference and asks for confirmation before enabling it.
 
 ## Install
 
