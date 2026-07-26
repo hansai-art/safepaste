@@ -62,6 +62,7 @@ def build_review_data(project: ProjectState, doc_id: str) -> ReviewData:
         llm_risks=risks,
         degraded_ner=bool(run and run.degraded_ner),
         degraded_llm=bool(run and run.degraded_llm),
+        sweep_fixed=list(run.sweep_fixed) if run else [],
         pending_count=project.store.pending_count(),
     )
 

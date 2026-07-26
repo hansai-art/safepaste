@@ -93,6 +93,7 @@
   "review.title": "Review",
   "review.banner.degradedNer": "NER model disabled: only regex detection is running. Names and organizations may be missed. Review carefully.",
   "review.banner.degradedLlm": "LLM review disabled (defense line 3): leak list and risk assessment are unavailable",
+  "review.banner.sweepFixed": "Defense line 2 caught {count} more: detection missed these strings and only the mapping-table sweep covered them. Automatic detection was weak on this document, so review it more carefully, especially title abbreviations and nicknames.",
   "review.left.title": "Document",
   "review.legend.pending": "Pending",
   "review.legend.approved": "Approved",

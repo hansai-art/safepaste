@@ -93,6 +93,7 @@
   "review.title": "複核",
   "review.banner.degradedNer": "NER 模型未啟用：目前只有規則偵測在運作，人名與組織可能漏抓，請仔細人工複核",
   "review.banner.degradedLlm": "LLM 複核未啟用（第三道防線）：漏網清單與風險評估不可用",
+  "review.banner.sweepFixed": "第二道防線補抓了 {count} 處：這些字串偵測層沒抓到，是對照表回掃才蓋掉的。代表這份文件的自動偵測偏弱，請把複核看得更仔細，特別留意職稱簡稱與暱稱。",
   "review.left.title": "文件內容",
   "review.legend.pending": "待複核",
   "review.legend.approved": "已核可",

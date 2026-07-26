@@ -82,6 +82,8 @@ class ReviewData(BaseModel):
     llm_risks: list[LlmRiskItem] = Field(default_factory=list)
     degraded_ner: bool = False
     degraded_llm: bool = False
+    # 第二道防線補抓到的字串：偵測層漏抓的直接證據，複核者看到就該把這份文件看得更仔細
+    sweep_fixed: list[str] = Field(default_factory=list)
     pending_count: int = 0
 
 

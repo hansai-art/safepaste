@@ -70,6 +70,8 @@ const review = {
   doc_id: 'doc-mock-1',
   degraded_ner: false,
   degraded_llm: false,
+  // e1 的變體「陳經理」偵測層沒抓到，靠第二道防線回掃補上：示範那面警示橫幅
+  sweep_fixed: ['陳經理'],
   entries: [
     entry('e1', '陳志明', '客戶A', 'PERSON', 'pending', ['ner'], ['陳經理']),
     entry('e2', '華銘科技股份有限公司', '公司A', 'ORG', 'approved', ['ner', 'sweep'], ['華銘科技']),

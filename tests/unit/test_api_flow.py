@@ -66,6 +66,9 @@ class TestFullFlow:
         review = api_client.get(f"/api/projects/{pid}/documents/{doc_id}/review").json()
         assert review["pending_count"] > 0
         assert review["degraded_llm"] is True
+        # 第二道防線的補抓紀錄必須原樣傳到複核頁：那是偵測層漏抓的證據，
+        # 只在進度列閃一則訊息等於沒有，複核者到了複核頁就再也看不到
+        assert review["sweep_fixed"] == status["run"]["sweep_fixed"]
         # 複核頁顯示原文 + 標記（判斷偵測對不對），敏感字串應被標成待複核 segment
         marked = {
             seg["text"]

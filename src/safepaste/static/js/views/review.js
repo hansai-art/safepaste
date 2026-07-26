@@ -146,6 +146,13 @@ function draw(root, pid, docId, data) {
     <h1 class="page-title">${esc(t('review.title'))}</h1>
     ${data.degraded_ner ? `<div class="banner warn">${esc(t('review.banner.degradedNer'))}</div>` : ''}
     ${data.degraded_llm ? `<div class="banner warn">${esc(t('review.banner.degradedLlm'))}</div>` : ''}
+    ${
+      (data.sweep_fixed || []).length
+        ? `<div class="banner warn">${esc(
+            t('review.banner.sweepFixed', { count: data.sweep_fixed.length })
+          )}<br><code>${data.sweep_fixed.map(esc).join('、')}</code></div>`
+        : ''
+    }
     <div class="review-layout">
       <div class="review-doc">
         <div class="legend">
