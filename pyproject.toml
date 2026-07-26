@@ -1,7 +1,7 @@
 [project]
-name = "huaming"
+name = "safepaste"
 version = "0.1.0"
-description = "化名 Huaming：本地文件假名化工具。先化名，再上雲端 AI。Local document pseudonymization for safe cloud AI use."
+description = "安心貼 safepaste：本地文件假名化工具。先安心貼，再上雲端 AI。Local document pseudonymization for safe cloud AI use."
 readme = "README.md"
 authors = [
     { name = "Hans", email = "hans@groupg.org" }
@@ -35,7 +35,7 @@ dev = [
 ]
 
 [project.scripts]
-huaming = "huaming.cli:main"
+safepaste = "safepaste.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.9.28,<0.10.0"]

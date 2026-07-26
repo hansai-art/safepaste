@@ -2,20 +2,20 @@
 
 import asyncio
 
-from huaming.detect.ner.base import DictionaryNerEngine
-from huaming.detect.registry import build_default_detectors
-from huaming.ingest.base import ParsedDocument
-from huaming.llm.schemas import ReviewReport
-from huaming.mapping.store import MappingStore
-from huaming.pipeline.models import (
+from safepaste.detect.ner.base import DictionaryNerEngine
+from safepaste.detect.registry import build_default_detectors
+from safepaste.ingest.base import ParsedDocument
+from safepaste.llm.schemas import ReviewReport
+from safepaste.mapping.store import MappingStore
+from safepaste.pipeline.models import (
     DetectionSource,
     EntityType,
     Stage,
     StageEvent,
     TextBlock,
 )
-from huaming.pipeline.orchestrator import Orchestrator
-from huaming.pipeline.progress import ProgressBus
+from safepaste.pipeline.orchestrator import Orchestrator
+from safepaste.pipeline.progress import ProgressBus
 
 
 class FakeLlm:

@@ -2,9 +2,9 @@
 
 import pytest
 
-from huaming.mapping.codes import CodeAllocator
-from huaming.mapping.store import MappingStore
-from huaming.pipeline.models import DetectionSource, EntityType
+from safepaste.mapping.codes import CodeAllocator
+from safepaste.mapping.store import MappingStore
+from safepaste.pipeline.models import DetectionSource, EntityType
 
 
 class TestCodeAllocator:

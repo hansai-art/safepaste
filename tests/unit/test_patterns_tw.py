@@ -1,7 +1,7 @@
 """台灣 PII pattern 測試：正例 + 假陽性防守 + span 偏移。"""
 
-from huaming.detect.regex.patterns_tw import build_tw_recognizers
-from huaming.pipeline.models import Detection, EntityType
+from safepaste.detect.regex.patterns_tw import build_tw_recognizers
+from safepaste.pipeline.models import Detection, EntityType
 
 
 def detect_all(text: str) -> list[Detection]:

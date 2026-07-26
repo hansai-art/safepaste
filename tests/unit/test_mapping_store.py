@@ -2,8 +2,8 @@
 
 import pytest
 
-from huaming.mapping.store import MappingStore
-from huaming.pipeline.models import DetectionSource, EntityType
+from safepaste.mapping.store import MappingStore
+from safepaste.pipeline.models import DetectionSource, EntityType
 
 
 @pytest.fixture

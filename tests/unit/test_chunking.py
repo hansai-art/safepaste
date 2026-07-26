@@ -2,8 +2,8 @@
 
 import pytest
 
-from huaming.detect.chunking import chunk_text, merge_chunk_detections
-from huaming.pipeline.models import Detection, DetectionSource, EntityType, Span
+from safepaste.detect.chunking import chunk_text, merge_chunk_detections
+from safepaste.pipeline.models import Detection, DetectionSource, EntityType, Span
 
 
 class TestChunkText:

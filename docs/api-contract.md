@@ -1,4 +1,4 @@
-# API 契約（M0 凍結；schemas 見 src/huaming/server/schemas.py）
+# API 契約（M0 凍結；schemas 見 src/safepaste/server/schemas.py）
 
 前後端共同契約。改動需 orchestrator 核准並同步兩端 owner。
 

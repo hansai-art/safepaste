@@ -2,8 +2,8 @@
 
 from datetime import UTC, datetime
 
-from huaming.pipeline.models import EntityType, MappingEntry
-from huaming.restore.decode import restore_text
+from safepaste.pipeline.models import EntityType, MappingEntry
+from safepaste.restore.decode import restore_text
 
 
 def make_entry(code: str, canonical: str, status: str = "approved") -> MappingEntry:

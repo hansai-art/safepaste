@@ -12,13 +12,13 @@ import json
 import tempfile
 from pathlib import Path
 
-from huaming.detect.ner.base import DictionaryNerEngine
-from huaming.detect.registry import build_default_detectors
-from huaming.ingest.txt import TxtAdapter
-from huaming.mapping.store import MappingStore
-from huaming.pipeline.models import EntityType, Stage
-from huaming.pipeline.orchestrator import Orchestrator
-from huaming.restore.decode import restore_text
+from safepaste.detect.ner.base import DictionaryNerEngine
+from safepaste.detect.registry import build_default_detectors
+from safepaste.ingest.txt import TxtAdapter
+from safepaste.mapping.store import MappingStore
+from safepaste.pipeline.models import EntityType, Stage
+from safepaste.pipeline.orchestrator import Orchestrator
+from safepaste.restore.decode import restore_text
 
 
 def simulate_ai_reply(codes: list[str]) -> str:

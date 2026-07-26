@@ -8,7 +8,7 @@ A123456789 → 字母 A=10 → 1*1 + 0*9 = 1；12345678 權重 8..1 = 120；檢�
 
 import pytest
 
-from huaming.detect.regex.checksums import luhn, validate_tw_id, validate_ubn
+from safepaste.detect.regex.checksums import luhn, validate_tw_id, validate_ubn
 
 
 class TestValidateTwId:

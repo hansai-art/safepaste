@@ -18,10 +18,10 @@
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-### 2. 安裝化名 Huaming
+### 2. 安裝安心貼 safepaste
 
 ```powershell
-uv tool install git+https://github.com/hansai-art/huaming
+uv tool install git+https://github.com/hansai-art/safepaste
 ```
 
 若提示 PATH 未包含工具目錄，執行 `uv tool update-shell` 後重開 PowerShell。
@@ -29,7 +29,7 @@ uv tool install git+https://github.com/hansai-art/huaming
 ### 3. 啟動
 
 ```powershell
-huaming
+safepaste
 ```
 
 瀏覽器會自動開啟 `http://127.0.0.1:8632`，依畫面上的安裝精靈操作。

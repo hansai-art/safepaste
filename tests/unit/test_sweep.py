@@ -4,8 +4,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from huaming.pipeline.models import EntityType, MappingEntry
-from huaming.sweep.residual import SweepError, enforce, sweep_residuals
+from safepaste.pipeline.models import EntityType, MappingEntry
+from safepaste.sweep.residual import SweepError, enforce, sweep_residuals
 
 
 def make_entry(

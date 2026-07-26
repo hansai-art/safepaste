@@ -10,7 +10,7 @@ import json
 from collections.abc import Callable
 from pathlib import Path
 
-from huaming.detect.regex.checksums import validate_tw_id, validate_ubn
+from safepaste.detect.regex.checksums import validate_tw_id, validate_ubn
 
 FIXTURES_DIR = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
 
