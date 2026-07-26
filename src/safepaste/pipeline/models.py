@@ -93,6 +93,8 @@ class PipelineRun(BaseModel):
     stage: Stage
     degraded_ner: bool = False
     degraded_llm: bool = False
+    # 第二道防線補抓到、且已就地替換的殘留：偵測層漏抓的證據，UI 需警示
+    sweep_fixed: list[str] = Field(default_factory=list)
     error: str | None = None
     started_at: datetime
     finished_at: datetime | None = None

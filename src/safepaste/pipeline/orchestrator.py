@@ -100,21 +100,23 @@ class Orchestrator:
             blocks = pseudonymize_blocks(doc.blocks, plan)
             self._emit(Stage.REPLACE, 1.0, "替換完成")
 
-            # SWEEP：每 block enforce；管線內零容忍，偵測漏抓即失敗
+            # SWEEP：每 block enforce。補抓到的殘留已就地替換（第二道防線的職責），
+            # 記錄下來供 UI 警示；enforce 二掃仍髒才是真失敗（raise SweepError）。
             run.stage = Stage.SWEEP
             self._emit(Stage.SWEEP, 0.0, "回掃殘留")
             active = self.store.active_entries()
             swept: list[TextBlock] = []
+            fixed: list[str] = []
             for block in blocks:
                 new_text, hits = enforce(block.text, active, block_id=block.block_id)
-                if hits:
-                    raise SweepError(
-                        f"block {block.block_id} 偵測漏抓 {len(hits)} 處殘留："
-                        + "、".join(h.matched_variant for h in hits)
-                    )
+                fixed.extend(hit.matched_variant for hit in hits)
                 swept.append(TextBlock(block_id=block.block_id, text=new_text))
             blocks = swept
-            self._emit(Stage.SWEEP, 1.0, "無殘留")
+            run.sweep_fixed = sorted(set(fixed))
+            if run.sweep_fixed:
+                self._emit(Stage.SWEEP, 1.0, f"補抓 {len(run.sweep_fixed)} 處偵測漏網")
+            else:
+                self._emit(Stage.SWEEP, 1.0, "無殘留")
         except SweepError as exc:
             run.stage = Stage.ERROR
             run.error = str(exc)

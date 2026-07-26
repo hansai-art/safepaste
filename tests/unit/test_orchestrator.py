@@ -102,21 +102,48 @@ class TestDegraded:
         assert report is None
 
 
-class TestSweepFailure:
-    async def test_missed_entity_in_entries_errors(self, tmp_path):
-        # entries 已有「林測芳」，但 detectors / NER 都抓不到 → sweep 發現殘留 → ERROR
+class TestSweepSecondLine:
+    async def test_missed_entity_is_caught_and_fixed(self, tmp_path):
+        """entries 已有「林測芳」但偵測層漏抓：第二道防線補抓、替換、記錄，不讓流程失敗。
+
+        跨文件情境（A 檔認得的公司名，B 檔 NER 漏抓）極常見，硬失敗會讓工具不可用。
+        """
         store = MappingStore(tmp_path / "proj" / "mapping.json")
-        store.get_or_assign("林測芳", EntityType.PERSON, DetectionSource.MANUAL, "doc0")
+        entry = store.get_or_assign(
+            "林測芳", EntityType.PERSON, DetectionSource.MANUAL, "doc0"
+        )
         orch = Orchestrator(
             detectors=[],
             ner_engine=DictionaryNerEngine({}),
             store=store,
             llm=FakeLlm(),
         )
+        run, blocks, report = await orch.run(make_doc("林測芳出席會議。"))
+        assert run.stage == Stage.AWAIT_HUMAN
+        assert run.error is None
+        assert run.sweep_fixed == ["林測芳"]
+        # 文本已被補抓替換，真名零殘留
+        assert "林測芳" not in blocks[0].text
+        assert entry.code in blocks[0].text
+        assert report is not None
+
+    async def test_enforce_second_pass_failure_errors(self, tmp_path, monkeypatch):
+        """enforce 補抓後二掃仍髒 = 真失敗 → ERROR。"""
+        from safepaste.sweep.residual import SweepError
+
+        store = MappingStore(tmp_path / "proj" / "mapping.json")
+        store.get_or_assign("林測芳", EntityType.PERSON, DetectionSource.MANUAL, "doc0")
+
+        def always_dirty(text, entries, block_id=""):
+            raise SweepError(f"enforce 替換後仍有殘留（block={block_id!r}）")
+
+        monkeypatch.setattr("safepaste.pipeline.orchestrator.enforce", always_dirty)
+        orch = Orchestrator(
+            detectors=[], ner_engine=None, store=store, llm=None
+        )
         run, _blocks, report = await orch.run(make_doc("林測芳出席會議。"))
         assert run.stage == Stage.ERROR
         assert run.error is not None
-        assert "林測芳" in run.error
         assert run.finished_at is not None
         assert report is None
 
