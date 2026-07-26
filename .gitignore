@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+dist/
+build/
+*.egg-info/
+
+# 使用者資料與模型權重：絕不入 repo
+.huaming/
+*.onnx
+*.bin
+*.safetensors
+models/
+
+# 測試產物
+.pytest_cache/
+.ruff_cache/
+tests/fixtures/generated/
+benchmarks/results_raw/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
