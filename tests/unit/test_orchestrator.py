@@ -148,6 +148,29 @@ class TestSweepSecondLine:
         assert report is None
 
 
+class TestVariantExpansionInPipeline:
+    async def test_abbreviated_mention_caught_after_variant_expansion(self, tmp_path):
+        """字典 NER 只認得「李佳穎」全名，文件裡「佳穎」的簡稱寫法沒被偵測層直接
+        抓到；MAP 階段結束後的變體擴展會補上「佳穎」當 variant，第二道防線
+        （sweep.residual.enforce）回掃時就會連簡稱一起替換掉。"""
+        store = MappingStore(tmp_path / "proj" / "mapping.json")
+        orch = Orchestrator(
+            detectors=[],
+            ner_engine=DictionaryNerEngine({"李佳穎": EntityType.PERSON}),
+            store=store,
+            llm=FakeLlm(),
+        )
+        doc = make_doc("李佳穎報告研發進度，會後佳穎向主管補充説明細節。")
+        run, blocks, report = await orch.run(doc)
+
+        assert run.stage == Stage.AWAIT_HUMAN
+        assert run.error is None
+        text = blocks[0].text
+        assert "李佳穎" not in text
+        assert "佳穎" not in text
+        assert report is not None
+
+
 class TestProgressBus:
     async def test_subscribe_receives_emitted_events(self):
         bus = ProgressBus()

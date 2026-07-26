@@ -13,6 +13,7 @@ from safepaste.detect.ner.base import NerEngine
 from safepaste.detect.postprocess import expand_org_spans
 from safepaste.ingest.base import ParsedDocument
 from safepaste.llm.schemas import ReviewReport
+from safepaste.mapping.expand import expand_variants_in_document
 from safepaste.mapping.store import MappingStore
 from safepaste.pipeline.models import (
     Detection,
@@ -97,6 +98,14 @@ class Orchestrator:
             plan, entries = build_replacement_plan(detections, self.store, doc.doc_id)
             self.store.save()
             self._emit(Stage.MAP, 1.0, f"對照表涉及 {len(entries)} 筆")
+
+            # 中文簡稱變體擴展：在 REPLACE/SWEEP 之前，對 active entries 補上
+            # 「姓+職稱」「名」「小/老+姓」「公司去尾綴」等候選變體，讓第二道
+            # 防線（sweep.residual.enforce）的回掃接得住非全名寫法。
+            added_variants = expand_variants_in_document(self.store, doc.blocks)
+            if added_variants:
+                self.store.save()
+            self._emit(Stage.MAP, 1.0, f"變體擴展新增 {len(added_variants)} 筆候選")
 
             # REPLACE：右到左套用
             run.stage = Stage.REPLACE

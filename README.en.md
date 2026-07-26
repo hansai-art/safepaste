@@ -75,6 +75,21 @@ The cost, stated plainly: false positives go from 31 to 38 across the 120 senten
 
 CKIP is GPL-3.0, unlike this tool's MIT license, so it is optional, not installed by default, and the interface explains the difference and asks for confirmation before enabling it.
 
+### The harder test: whole documents and every way a person is named
+
+Both tables above score sentence by sentence, which flatters the tool. In a real document the same person appears first by full name, then as 林經理, then as 佳穎, and **one uncovered form is enough to expose them**.
+
+So there is a second set: 7 complete fictional business documents ([hard set](benchmarks/hard_set/hard_documents.jsonl)) covering meeting minutes, a contract summary, a quotation, an email thread, an internal memo, a financial summary, and a complaint record, with 118 entities across 45 people and companies. It also scores per person or company, where covering every mention is required to pass:
+
+| | Per-mention recall | Per person / company fully covered |
+|---|---|---|
+| Defense line 1 only | 0.856 | 68.9% (31/45) |
+| With line 2 variant expansion | **0.924** | **84.4% (38/45)** |
+
+The misses cluster in one place: title abbreviations (林經理), nicknames (佳穎), English given names (Amy), company short forms (昌隆). Full names are almost always caught. So defense line 2 derives those forms from the full names it did catch, keeps only candidates that **actually appear in this document**, and lets the mapping sweep cover them. This costs nothing in noise: false positives stayed at 16 and precision edged up from 0.863 to 0.872.
+
+Taiwan's unified business numbers, national IDs, mobile and landline numbers, and emails go through rules with statutory checksums and score 1.000 on this set with zero misses. **All residual risk sits in person and company names.**
+
 ## Install
 
 ### macOS
@@ -134,12 +149,13 @@ Copy the coded text and paste it wherever you like. The tool never sends anythin
 
 Know these before you recommend the tool to a security team:
 
-1. **Detection misses things.** Rules and models both. That is why a human reviews.
+1. **Detection misses things, and we can tell you which kind.** On the 7-document set, after all four lines, 15.6% of people and companies still have at least one form uncovered, roughly 1.3 spots per document for a human to catch. The misses cluster in nicknames, title abbreviations, and company short forms. **Review with those specifically in mind rather than checking whether full names leaked**, because full names almost never do.
 2. **Context can give it away.** Replacing a name with "公司A" does not help if the text says "the world's largest foundry". Line 3 flags such clues but cannot catch them all.
 3. **If the numbers themselves are the secret, renaming does not protect them.** Revenue and cost figures go out as-is.
 4. **A compromised machine is out of scope.** The mapping lives in your home directory; pair this with full-disk encryption.
+5. **Small review models are noisy.** On low-memory machines the wizard falls back to a smaller model, which may report the already-substituted codes as leaks. Those show up tagged "not located" on the review page and can be skipped.
 
-The accurate pitch is "greatly reduces the exposure surface and shows you the residual risk", not "zero risk".
+The accurate pitch is "greatly reduces the exposure surface and shows you the residual risk", not "zero risk". This tool is built to **cut the human review workload substantially**, not to replace human review.
 
 ## Privacy and network behavior
 
