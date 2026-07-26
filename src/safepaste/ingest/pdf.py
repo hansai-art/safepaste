@@ -32,10 +32,25 @@ _CJK_RANGES = (
     (0x3100, 0x312F),
 )
 
+# CJK 部首補充 + 康熙部首。正常中文行文幾乎不會出現這兩個區段的字元；
+# 一旦出現，幾乎都是 pdfminer/pdfplumber 對某些字型（實測含 Chromium 「列印為 PDF」
+# 輸出）的 ToUnicode 對照錯誤，會把「工/文/一/頁/人/手/行/身」等常用字
+# 誤判成外觀相似的部首字元（如「⼯/⽂/⼀/⾴/⼈/⼿/⾏/⾝」），
+# 屬於靜默資料損毀，CJK 比例檢查抓不到（損毀字元占比通常很低），需獨立判斷。
+_SUSPECT_RADICAL_RANGES = (
+    (0x2E80, 0x2EFF),  # CJK Radicals Supplement
+    (0x2F00, 0x2FDF),  # Kangxi Radicals
+)
+
 
 def _is_cjk(ch: str) -> bool:
     code = ord(ch)
     return any(lo <= code <= hi for lo, hi in _CJK_RANGES)
+
+
+def _is_suspect_radical(ch: str) -> bool:
+    code = ord(ch)
+    return any(lo <= code <= hi for lo, hi in _SUSPECT_RADICAL_RANGES)
 
 
 def _quality_issue(page_texts: list[str], file_size: int) -> str | None:
@@ -46,6 +61,9 @@ def _quality_issue(page_texts: list[str], file_size: int) -> str | None:
         return "全文空"
     if "(cid:" in joined:
         return "含 (cid:N) 亂碼（字型缺 ToUnicode 對照）"
+    radical_chars = sorted({ch for ch in non_ws if _is_suspect_radical(ch)})
+    if radical_chars:
+        return f"含疑似字型對照錯誤的部首字元（{''.join(radical_chars)}）"
     cjk_count = sum(1 for ch in non_ws if _is_cjk(ch))
     if cjk_count / len(non_ws) < _CJK_RATIO_THRESHOLD and file_size > _FILE_SIZE_CONTENT_HINT:
         return f"CJK 比例過低（{cjk_count}/{len(non_ws)}）"

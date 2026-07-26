@@ -66,13 +66,19 @@ class TestFullFlow:
         review = api_client.get(f"/api/projects/{pid}/documents/{doc_id}/review").json()
         assert review["pending_count"] > 0
         assert review["degraded_llm"] is True
-        # 假名化後的文本裡不該出現原始敏感字串
-        joined = "".join(
-            seg["text"] for block in review["blocks"] for seg in block["segments"]
-        )
-        assert "service@fake-example.tw" not in joined
-        assert "04595257" not in joined
-        assert any(seg["kind"] == "pending" for b in review["blocks"] for seg in b["segments"])
+        # 複核頁顯示原文 + 標記（判斷偵測對不對），敏感字串應被標成待複核 segment
+        marked = {
+            seg["text"]
+            for b in review["blocks"]
+            for seg in b["segments"]
+            if seg["kind"] == "pending"
+        }
+        assert "service@fake-example.tw" in marked
+        assert "04595257" in marked
+
+        # 而「AI 會看到什麼」由 /text 呈現：那裡必須零殘留
+        preview = api_client.get(f"/api/projects/{pid}/documents/{doc_id}/text")
+        assert preview.status_code == 409  # pending 未清，預覽也擋
 
         # pending 未清 → 匯出被擋（409）
         blocked = api_client.post(f"/api/projects/{pid}/documents/{doc_id}/export")
@@ -83,6 +89,12 @@ class TestFullFlow:
                 f"/api/projects/{pid}/entities/{entry['entity_id']}/action?doc_id={doc_id}",
                 json={"action": "approve"},
             )
+
+        # 核可後預覽可取得，且零殘留
+        preview = api_client.get(f"/api/projects/{pid}/documents/{doc_id}/text")
+        assert preview.status_code == 200
+        assert "service@fake-example.tw" not in preview.text
+        assert "04595257" not in preview.text
 
         exported = api_client.post(f"/api/projects/{pid}/documents/{doc_id}/export")
         assert exported.status_code == 200
@@ -131,9 +143,20 @@ class TestGuards:
             f"/api/projects/{pid}/documents/{doc_id}/manual",
             json={"block_id": "b0", "start": 0, "end": 4, "entity_type": "ORG"},
         ).json()
-        joined = "".join(s["text"] for b in review["blocks"] for s in b["segments"])
-        assert "宏發精密" not in joined
+        # 人工補標後：實體進 mapping，原文中該字串被標記出來
         assert any(e["canonical"] == "宏發精密" for e in review["entries"])
+        marked = {s["text"] for b in review["blocks"] for s in b["segments"] if s["entity_id"]}
+        assert "宏發精密" in marked
+
+        # 核可後預覽（AI 會看到的內容）不得含真名
+        entity_id = next(e["entity_id"] for e in review["entries"] if e["canonical"] == "宏發精密")
+        api_client.post(
+            f"/api/projects/{pid}/entities/{entity_id}/action?doc_id={doc_id}",
+            json={"action": "approve"},
+        )
+        preview = api_client.get(f"/api/projects/{pid}/documents/{doc_id}/text")
+        assert preview.status_code == 200
+        assert "宏發精密" not in preview.text
 
 
 class TestI18nAndSettings:

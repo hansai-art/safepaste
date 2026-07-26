@@ -34,7 +34,8 @@ def build_review_data(project: ProjectState, doc_id: str) -> ReviewData:
     report = doc_state.report
 
     leak_texts = [leak.text for leak in report.leaks] if report else []
-    blocks, located = build_block_segments(doc_state.pseudonymized, entries, leak_texts)
+    # 複核頁看原文（判斷偵測對不對、有沒有漏）；替換後內容在匯出頁呈現
+    blocks, located = build_block_segments(doc_state.parsed.blocks, entries, leak_texts)
 
     leaks = [
         LlmLeakItem(
