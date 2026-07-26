@@ -10,6 +10,7 @@ from typing import Protocol
 from safepaste.detect.base import Detector, resolve_overlaps
 from safepaste.detect.chunking import chunk_text, merge_chunk_detections
 from safepaste.detect.ner.base import NerEngine
+from safepaste.detect.postprocess import expand_org_spans
 from safepaste.ingest.base import ParsedDocument
 from safepaste.llm.schemas import ReviewReport
 from safepaste.mapping.store import MappingStore
@@ -84,6 +85,9 @@ class Orchestrator:
                 detections.extend(self._ner_detect(block))
             if self.ner_engine is None:
                 run.degraded_ner = True
+            detections = expand_org_spans(
+                detections, {b.block_id: b.text for b in doc.blocks}
+            )
             detections = resolve_overlaps(detections)
             self._emit(Stage.DETECT, 1.0, f"偵測到 {len(detections)} 筆")
 

@@ -133,15 +133,17 @@ class DocxTextIndex:
         char_map = block.char_map
         text_len = len(block.text)
 
-        def locate_end(idx: int) -> tuple[int, int]:
+        def locate(idx: int) -> tuple[int, int]:
+            """字元索引 → (run_idx, offset)；idx == text_len（純插入在段落尾端）時
+            指向最後一個 run 的尾端，讓 start/end 都可能落在此邊界。"""
             if idx < text_len:
                 return char_map[idx]
             last = len(runs) - 1
             return (last, len(runs[last].text))
 
         for span, code in sorted(repls, key=lambda r: r[0].start, reverse=True):
-            run_i, start_off = char_map[span.start]
-            run_j, end_off = locate_end(span.end)
+            run_i, start_off = locate(span.start)
+            run_j, end_off = locate(span.end)
             if run_i == run_j:
                 cur = runs[run_i].text
                 runs[run_i].text = cur[:start_off] + code + cur[end_off:]

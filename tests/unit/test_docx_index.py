@@ -8,7 +8,6 @@ from __future__ import annotations
 from docx import Document
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import RGBColor
 from docx.text.paragraph import Paragraph
 
 from safepaste.pipeline.models import Span
@@ -53,6 +52,11 @@ def _replace_first(index: DocxTextIndex, block_id: str, entity: str, code: str) 
     index.apply(block_id, [(span, code)])
 
 
+def _char_map_len(index: DocxTextIndex, block_id: str) -> int:
+    """char_map 是內部實作細節（TextBlock 契約凍結、無此欄位），白箱讀 _blocks 驗證長度不變式。"""
+    return len(index._blocks[block_id].char_map)
+
+
 class TestSpansMultipleRuns:
     def test_entity_spans_three_runs_preserves_surrounding_text(self):
         # r0="您好，" r1="先王"（實體從此 run 中段開始）r2="測"（完全在實體內）
@@ -61,7 +65,7 @@ class TestSpansMultipleRuns:
         index = DocxTextIndex.build(doc)
         block = index.blocks()[0]
         assert block.text == "您好，先王測明先生"
-        assert len(block.char_map) == len(block.text)
+        assert _char_map_len(index, block.block_id) == len(block.text)
 
         _replace_first(index, block.block_id, "王測明", "客戶AA")
 
@@ -128,7 +132,7 @@ class TestEmptyRun:
         index = DocxTextIndex.build(doc)
         block = index.blocks()[0]
         assert block.text == "您好，王測明敬啟"
-        assert len(block.char_map) == len(block.text)
+        assert _char_map_len(index, block.block_id) == len(block.text)
 
         _replace_first(index, block.block_id, "王測明", "客戶AF")
 
