@@ -1,0 +1,120 @@
+{"id": "g001", "text": "宏泰精密工業股份有限公司於上月完成新一輪增資，資本額達八億元。", "entities": [{"start": 0, "end": 12, "type": "ORG"}], "category": "org_full"}
+{"id": "g002", "text": "立詠科技股份有限公司宣布第四季將啟動新產線的試產作業。", "entities": [{"start": 0, "end": 10, "type": "ORG"}], "category": "org_full"}
+{"id": "g003", "text": "昶盛電子股份有限公司的年度股東會訂於六月中旬召開。", "entities": [{"start": 0, "end": 10, "type": "ORG"}], "category": "org_full"}
+{"id": "g004", "text": "睿騰資訊股份有限公司獲選為本年度供應鏈數位化示範企業。", "entities": [{"start": 0, "end": 10, "type": "ORG"}], "category": "org_full"}
+{"id": "g005", "text": "傑陞機械股份有限公司已通過 ISO 9001 品質管理系統驗證。", "entities": [{"start": 0, "end": 10, "type": "ORG"}], "category": "org_full"}
+{"id": "g006", "text": "允嘉生技股份有限公司的新藥臨床試驗進入第二期收案階段。", "entities": [{"start": 0, "end": 10, "type": "ORG"}], "category": "org_full"}
+{"id": "g007", "text": "銓達光電股份有限公司預計招募五十名製程工程師支援擴產。", "entities": [{"start": 0, "end": 10, "type": "ORG"}], "category": "org_full"}
+{"id": "g008", "text": "麒昱材料股份有限公司本季毛利率回升至百分之三十二。", "entities": [{"start": 0, "end": 10, "type": "ORG"}], "category": "org_full"}
+{"id": "g009", "text": "崧霖化工股份有限公司完成廢水處理設備汰換，通過環保稽核。", "entities": [{"start": 0, "end": 10, "type": "ORG"}], "category": "org_full"}
+{"id": "g010", "text": "沛恆物流股份有限公司導入自動分揀系統後出貨效率提升四成。", "entities": [{"start": 0, "end": 10, "type": "ORG"}], "category": "org_full"}
+{"id": "g011", "text": "詠晟塑膠工業股份有限公司與客戶重新議定原料成本連動條款。", "entities": [{"start": 0, "end": 12, "type": "ORG"}], "category": "org_full"}
+{"id": "g012", "text": "佳陽食品股份有限公司的冷凍調理產線通過食品安全查核。", "entities": [{"start": 0, "end": 10, "type": "ORG"}], "category": "org_full"}
+{"id": "g013", "text": "廣悅紡織股份有限公司規劃於明年上半年遞件申請上櫃。", "entities": [{"start": 0, "end": 10, "type": "ORG"}], "category": "org_full"}
+{"id": "g014", "text": "恒宇營造股份有限公司得標本案後須於三十日內開工。", "entities": [{"start": 0, "end": 10, "type": "ORG"}], "category": "org_full"}
+{"id": "g015", "text": "新湛軟體股份有限公司釋出年度改版，強化權限控管模組。", "entities": [{"start": 0, "end": 10, "type": "ORG"}], "category": "org_full"}
+{"id": "g016", "text": "采威儀器股份有限公司交付的檢測設備已完成到貨驗收。", "entities": [{"start": 0, "end": 10, "type": "ORG"}], "category": "org_full"}
+{"id": "g017", "text": "曜輝能源股份有限公司規劃於明年建置儲能示範場域。", "entities": [{"start": 0, "end": 10, "type": "ORG"}], "category": "org_full"}
+{"id": "g018", "text": "融鉅創業投資股份有限公司完成對兩家新創的種子輪投資。", "entities": [{"start": 0, "end": 12, "type": "ORG"}], "category": "org_full"}
+{"id": "g019", "text": "品悅設計顧問股份有限公司負責本案的品牌識別規劃與導入。", "entities": [{"start": 0, "end": 12, "type": "ORG"}], "category": "org_full"}
+{"id": "g020", "text": "宇晨精密鑄造股份有限公司通過車用零件供應商年度稽核。", "entities": [{"start": 0, "end": 12, "type": "ORG"}], "category": "org_full"}
+{"id": "g021", "text": "宏泰本季接單狀況優於預期，交期已排至十一月。", "entities": [{"start": 0, "end": 2, "type": "ORG"}], "category": "org_abbrev"}
+{"id": "g022", "text": "立詠將在下週的法說會上說明產能配置調整方向。", "entities": [{"start": 0, "end": 2, "type": "ORG"}], "category": "org_abbrev"}
+{"id": "g023", "text": "昶盛預計於第三季完成新廠無塵室的裝機作業。", "entities": [{"start": 0, "end": 2, "type": "ORG"}], "category": "org_abbrev"}
+{"id": "g024", "text": "睿騰的雲端維運團隊已完成資料庫版本升級作業。", "entities": [{"start": 0, "end": 2, "type": "ORG"}], "category": "org_abbrev"}
+{"id": "g025", "text": "傑陞回覆的報價單中漏列了模具攤提費用。", "entities": [{"start": 0, "end": 2, "type": "ORG"}], "category": "org_abbrev"}
+{"id": "g026", "text": "允嘉與兩家醫學中心簽署了臨床合作備忘錄。", "entities": [{"start": 0, "end": 2, "type": "ORG"}], "category": "org_abbrev"}
+{"id": "g027", "text": "銓達的背光模組良率已連續三個月維持在九成五以上。", "entities": [{"start": 0, "end": 2, "type": "ORG"}], "category": "org_abbrev"}
+{"id": "g028", "text": "麒昱針對車用市場推出兩款新的複合材料產品。", "entities": [{"start": 0, "end": 2, "type": "ORG"}], "category": "org_abbrev"}
+{"id": "g029", "text": "崧霖已將安全資料表更新至最新版本並公告下游。", "entities": [{"start": 0, "end": 2, "type": "ORG"}], "category": "org_abbrev"}
+{"id": "g030", "text": "沛恆的低溫倉儲服務新增了醫藥物流相關認證。", "entities": [{"start": 0, "end": 2, "type": "ORG"}], "category": "org_abbrev"}
+{"id": "g031", "text": "詠晟目前的射出成型稼動率約為百分之八十五。", "entities": [{"start": 0, "end": 2, "type": "ORG"}], "category": "org_abbrev"}
+{"id": "g032", "text": "佳陽下半年將把主力品項導入超商通路販售。", "entities": [{"start": 0, "end": 2, "type": "ORG"}], "category": "org_abbrev"}
+{"id": "g033", "text": "廣悅的機能布料樣品已寄送給三家品牌客戶測試。", "entities": [{"start": 0, "end": 2, "type": "ORG"}], "category": "org_abbrev"}
+{"id": "g034", "text": "恒宇針對工地安全缺失提出限期改善計畫。", "entities": [{"start": 0, "end": 2, "type": "ORG"}], "category": "org_abbrev"}
+{"id": "g035", "text": "新湛的技術支援信箱改為單一窗口統一受理。", "entities": [{"start": 0, "end": 2, "type": "ORG"}], "category": "org_abbrev"}
+{"id": "g036", "text": "宏泰精密工業股份有限公司（下稱宏泰）同意依原合約條件續約兩年。", "entities": [{"start": 0, "end": 12, "type": "ORG"}, {"start": 15, "end": 17, "type": "ORG"}], "category": "org_full_plus_abbrev"}
+{"id": "g037", "text": "本協議由立詠科技股份有限公司簽署，立詠應於簽約後十日內付款。", "entities": [{"start": 4, "end": 14, "type": "ORG"}, {"start": 17, "end": 19, "type": "ORG"}], "category": "org_full_plus_abbrev"}
+{"id": "g038", "text": "昶盛電子股份有限公司出具聲明，強調昶盛並未參與該投標案。", "entities": [{"start": 0, "end": 10, "type": "ORG"}, {"start": 17, "end": 19, "type": "ORG"}], "category": "org_full_plus_abbrev"}
+{"id": "g039", "text": "睿騰資訊股份有限公司（以下簡稱睿騰）為本專案的資料處理者。", "entities": [{"start": 0, "end": 10, "type": "ORG"}, {"start": 15, "end": 17, "type": "ORG"}], "category": "org_full_plus_abbrev"}
+{"id": "g040", "text": "傑陞機械股份有限公司之報價經雙方確認後，傑陞不得再行調整。", "entities": [{"start": 0, "end": 10, "type": "ORG"}, {"start": 20, "end": 22, "type": "ORG"}], "category": "org_full_plus_abbrev"}
+{"id": "g041", "text": "林承翰負責彙整本次稽核發現並於週五前回覆。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}], "category": "person_3char"}
+{"id": "g042", "text": "陳怡君已將修訂後的合約條款寄給法務複核。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}], "category": "person_3char"}
+{"id": "g043", "text": "張書維提出的排程方案可將交期縮短十個工作天。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}], "category": "person_3char"}
+{"id": "g044", "text": "黃筱婷將接任專案管理辦公室的對外窗口職務。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}], "category": "person_3char"}
+{"id": "g045", "text": "吳俊霖在會議中說明了設備歲修的停機安排。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}], "category": "person_3char"}
+{"id": "g046", "text": "蔡孟儒建議先完成小批量試產再擴大投料規模。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}], "category": "person_3char"}
+{"id": "g047", "text": "劉子萱整理的客訴分析報告已上傳至共用資料夾。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}], "category": "person_3char"}
+{"id": "g048", "text": "許家豪確認過出貨明細，數量與訂單完全一致。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}], "category": "person_3char"}
+{"id": "g049", "text": "鄭雅文將於下週一向董事會簡報年度預算規劃。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}], "category": "person_3char"}
+{"id": "g050", "text": "楊承恩負責與海外客戶對接驗收時程與文件。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}], "category": "person_3char"}
+{"id": "g051", "text": "郭哲瑋回報產線感測器異常已於當日完成排除。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}], "category": "person_3char"}
+{"id": "g052", "text": "洪佩珊起草的保密協議尚待雙方完成用印程序。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}], "category": "person_3char"}
+{"id": "g053", "text": "謝東廷完成了供應商年度評鑑的現場訪查作業。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}], "category": "person_3char"}
+{"id": "g054", "text": "蕭淑芬提醒各單位於月底前完成教育訓練時數。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}], "category": "person_3char"}
+{"id": "g055", "text": "杜振宇針對匯損風險提出遠期外匯避險方案。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}], "category": "person_3char"}
+{"id": "g056", "text": "王婷已確認展位設計圖，週三前回覆施工廠商。", "entities": [{"start": 0, "end": 2, "type": "PERSON"}], "category": "person_2char"}
+{"id": "g057", "text": "李昀負責統整本季各據點的能源使用數據。", "entities": [{"start": 0, "end": 2, "type": "PERSON"}], "category": "person_2char"}
+{"id": "g058", "text": "林靜將客戶回饋整理成十二項具體改善建議。", "entities": [{"start": 0, "end": 2, "type": "PERSON"}], "category": "person_2char"}
+{"id": "g059", "text": "張謙代表公司出席下月的產業標準討論會議。", "entities": [{"start": 0, "end": 2, "type": "PERSON"}], "category": "person_2char"}
+{"id": "g060", "text": "周揚完成備援機房的切換演練並留存紀錄。", "entities": [{"start": 0, "end": 2, "type": "PERSON"}], "category": "person_2char"}
+{"id": "g061", "text": "請林經理在週五前確認報價單的付款條件。", "entities": [{"start": 1, "end": 4, "type": "PERSON"}], "category": "person_title_surname"}
+{"id": "g062", "text": "陳協理指示先暫停該批物料的進貨作業。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}], "category": "person_title_surname"}
+{"id": "g063", "text": "王董在月會上裁示明年資本支出以擴產為優先。", "entities": [{"start": 0, "end": 2, "type": "PERSON"}], "category": "person_title_surname"}
+{"id": "g064", "text": "張副總將率隊前往客戶端說明矯正措施內容。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}], "category": "person_title_surname"}
+{"id": "g065", "text": "李課長已核准本週加班申請並更新排班表。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}], "category": "person_title_surname"}
+{"id": "g066", "text": "吳處長要求兩週內提交資安事件調查報告。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}], "category": "person_title_surname"}
+{"id": "g067", "text": "周襄理協助客戶完成信用額度的展延申請。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}], "category": "person_title_surname"}
+{"id": "g068", "text": "蔡執行長宣布啟動為期半年的流程改造計畫。", "entities": [{"start": 0, "end": 4, "type": "PERSON"}], "category": "person_title_surname"}
+{"id": "g069", "text": "鄭主任負責彙整各部門的年度教育訓練需求。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}], "category": "person_title_surname"}
+{"id": "g070", "text": "許組長排定下週進行消防與地震避難演練。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}], "category": "person_title_surname"}
+{"id": "g071", "text": "David 張已把驗收報告的英文版寄給總部備查。", "entities": [{"start": 0, "end": 7, "type": "PERSON"}], "category": "person_eng_mix"}
+{"id": "g072", "text": "Amy Lin 將於下週二主持跨部門的需求訪談。", "entities": [{"start": 0, "end": 7, "type": "PERSON"}], "category": "person_eng_mix"}
+{"id": "g073", "text": "Kevin 王負責追蹤模具修改後的首件檢驗結果。", "entities": [{"start": 0, "end": 7, "type": "PERSON"}], "category": "person_eng_mix"}
+{"id": "g074", "text": "Peggy 陳提醒大家於月底前繳交差旅費用單據。", "entities": [{"start": 0, "end": 7, "type": "PERSON"}], "category": "person_eng_mix"}
+{"id": "g075", "text": "Eric Chao 已確認海運艙位並回覆預計到港日。", "entities": [{"start": 0, "end": 9, "type": "PERSON"}], "category": "person_eng_mix"}
+{"id": "g076", "text": "TechCorp 台灣分公司將於年底前完成辦公室搬遷。", "entities": [{"start": 0, "end": 14, "type": "ORG"}], "category": "org_mixed_lang"}
+{"id": "g077", "text": "宏泰 Precision 取得歐系車廠的零組件認證資格。", "entities": [{"start": 0, "end": 12, "type": "ORG"}], "category": "org_mixed_lang"}
+{"id": "g078", "text": "NovaChip 亞太營運中心宣布擴編驗證工程團隊。", "entities": [{"start": 0, "end": 15, "type": "ORG"}], "category": "org_mixed_lang"}
+{"id": "g079", "text": "立詠 Robotics 發表新一代協作手臂控制系統。", "entities": [{"start": 0, "end": 11, "type": "ORG"}], "category": "org_mixed_lang"}
+{"id": "g080", "text": "Cloudia 台灣股份有限公司已完成在台設立登記程序。", "entities": [{"start": 0, "end": 16, "type": "ORG"}], "category": "org_mixed_lang"}
+{"id": "g081", "text": "BrightWay 台灣辦事處新增兩名在地技術顧問。", "entities": [{"start": 0, "end": 15, "type": "ORG"}], "category": "org_mixed_lang"}
+{"id": "g082", "text": "睿騰 AI Lab 開源了繁體中文語料清理工具組。", "entities": [{"start": 0, "end": 9, "type": "ORG"}], "category": "org_mixed_lang"}
+{"id": "g083", "text": "Orbitek 台灣子公司獲選為年度最佳合作夥伴。", "entities": [{"start": 0, "end": 13, "type": "ORG"}], "category": "org_mixed_lang"}
+{"id": "g084", "text": "新廠選址初步鎖定台中市西屯區的既有工業用地。", "entities": [{"start": 8, "end": 14, "type": "LOCATION"}], "category": "location"}
+{"id": "g085", "text": "公司預計在新竹科學園區承租第二座研發辦公室。", "entities": [{"start": 5, "end": 11, "type": "LOCATION"}], "category": "location"}
+{"id": "g086", "text": "高雄市前鎮區的物流轉運站將於十月正式啟用。", "entities": [{"start": 0, "end": 6, "type": "LOCATION"}], "category": "location"}
+{"id": "g087", "text": "評估團隊下週將前往桃園市觀音區勘查候選廠址。", "entities": [{"start": 9, "end": 15, "type": "LOCATION"}], "category": "location"}
+{"id": "g088", "text": "樣品已寄往彰化縣鹿港鎮的協力加工廠進行試作。", "entities": [{"start": 5, "end": 11, "type": "LOCATION"}], "category": "location"}
+{"id": "g089", "text": "台北市內湖區的客服中心將擴充夜間輪值人力。", "entities": [{"start": 0, "end": 6, "type": "LOCATION"}], "category": "location"}
+{"id": "g090", "text": "南部科學園區的新建廠房已順利取得使用執照。", "entities": [{"start": 0, "end": 6, "type": "LOCATION"}], "category": "location"}
+{"id": "g091", "text": "中部科學園區廠區的空污防制設備已完成改善。", "entities": [{"start": 0, "end": 6, "type": "LOCATION"}], "category": "location"}
+{"id": "g092", "text": "宜蘭縣蘇澳鎮的倉庫因颱風受損，理賠程序進行中。", "entities": [{"start": 0, "end": 6, "type": "LOCATION"}], "category": "location"}
+{"id": "g093", "text": "訓練中心遷往台南市安平區後可容納兩倍學員。", "entities": [{"start": 6, "end": 12, "type": "LOCATION"}], "category": "location"}
+{"id": "g094", "text": "林承翰代表宏泰前往新竹科學園區拜訪立詠的採購團隊。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}, {"start": 5, "end": 7, "type": "ORG"}, {"start": 9, "end": 15, "type": "LOCATION"}, {"start": 17, "end": 19, "type": "ORG"}], "category": "multi_entity"}
+{"id": "g095", "text": "陳怡君與 David 張將陪同王董參加昶盛的技術發表會。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}, {"start": 5, "end": 12, "type": "PERSON"}, {"start": 15, "end": 17, "type": "PERSON"}, {"start": 19, "end": 21, "type": "ORG"}], "category": "multi_entity"}
+{"id": "g096", "text": "睿騰與允嘉在台北市內湖區合設的實驗室由鄭雅文負責營運。", "entities": [{"start": 0, "end": 2, "type": "ORG"}, {"start": 3, "end": 5, "type": "ORG"}, {"start": 6, "end": 12, "type": "LOCATION"}, {"start": 19, "end": 22, "type": "PERSON"}], "category": "multi_entity"}
+{"id": "g097", "text": "傑陞的張副總邀請銓達與麒昱共同評估車用感測器合作案。", "entities": [{"start": 0, "end": 2, "type": "ORG"}, {"start": 3, "end": 6, "type": "PERSON"}, {"start": 8, "end": 10, "type": "ORG"}, {"start": 11, "end": 13, "type": "ORG"}], "category": "multi_entity"}
+{"id": "g098", "text": "佳陽與廣悅預計在台中市西屯區共同舉辦供應商說明會。", "entities": [{"start": 0, "end": 2, "type": "ORG"}, {"start": 3, "end": 5, "type": "ORG"}, {"start": 8, "end": 14, "type": "LOCATION"}], "category": "multi_entity"}
+{"id": "g099", "text": "吳俊霖建議由沛恆承接桃園市觀音區到高雄市前鎮區的低溫配送。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}, {"start": 6, "end": 8, "type": "ORG"}, {"start": 10, "end": 16, "type": "LOCATION"}, {"start": 17, "end": 23, "type": "LOCATION"}], "category": "multi_entity"}
+{"id": "g100", "text": "崧霖的李課長與詠晟的周揚將於下週共同核對帳款明細。", "entities": [{"start": 0, "end": 2, "type": "ORG"}, {"start": 3, "end": 6, "type": "PERSON"}, {"start": 7, "end": 9, "type": "ORG"}, {"start": 10, "end": 12, "type": "PERSON"}], "category": "multi_entity"}
+{"id": "g101", "text": "恒宇營造股份有限公司指派謝東廷進駐南部科學園區的工地。", "entities": [{"start": 0, "end": 10, "type": "ORG"}, {"start": 12, "end": 15, "type": "PERSON"}, {"start": 17, "end": 23, "type": "LOCATION"}], "category": "multi_entity"}
+{"id": "g102", "text": "Amy Lin 將偕同陳協理走訪新湛位於台南市安平區的辦公室。", "entities": [{"start": 0, "end": 7, "type": "PERSON"}, {"start": 11, "end": 14, "type": "PERSON"}, {"start": 16, "end": 18, "type": "ORG"}, {"start": 20, "end": 26, "type": "LOCATION"}], "category": "multi_entity"}
+{"id": "g103", "text": "蔡孟儒、洪佩珊與杜振宇獲派支援宏泰精密工業股份有限公司的年度盤點。", "entities": [{"start": 0, "end": 3, "type": "PERSON"}, {"start": 4, "end": 7, "type": "PERSON"}, {"start": 8, "end": 11, "type": "PERSON"}, {"start": 15, "end": 27, "type": "ORG"}], "category": "multi_entity"}
+{"id": "g104", "text": "本季出貨量為十二萬三千台，較上季成長百分之八。", "entities": [], "category": "no_entity"}
+{"id": "g105", "text": "新版韌體 2.4.1 已完成回歸測試，將於下週推送更新。", "entities": [], "category": "no_entity"}
+{"id": "g106", "text": "產線稼動率連續四週維持在九成以上，未出現異常停機。", "entities": [], "category": "no_entity"}
+{"id": "g107", "text": "該批物料的含水率檢測結果均落在允收範圍之內。", "entities": [], "category": "no_entity"}
+{"id": "g108", "text": "報價單有效期為三十天，逾期須重新確認匯率與工時。", "entities": [], "category": "no_entity"}
+{"id": "g109", "text": "系統將於每日凌晨兩點自動備份資料庫並保留三十天。", "entities": [], "category": "no_entity"}
+{"id": "g110", "text": "包裝改版後，單箱重量由十二公斤降為九點五公斤。", "entities": [], "category": "no_entity"}
+{"id": "g111", "text": "年度盤點差異率為千分之一點二，低於內控標準。", "entities": [], "category": "no_entity"}
+{"id": "g112", "text": "這款控制器支援四組類比輸入與兩組繼電器輸出。", "entities": [], "category": "no_entity"}
+{"id": "g113", "text": "退貨原因以外觀刮傷為大宗，占整體件數約六成。", "entities": [], "category": "no_entity"}
+{"id": "g114", "text": "竹北精機股份有限公司的主力產品為五軸加工中心。", "entities": [{"start": 0, "end": 10, "type": "ORG"}], "category": "boundary_trap"}
+{"id": "g115", "text": "台中鋼構股份有限公司承攬本案鋼骨製作與吊裝工程。", "entities": [{"start": 0, "end": 10, "type": "ORG"}], "category": "boundary_trap"}
+{"id": "g116", "text": "嘉義齒輪股份有限公司完成年度產能盤點與設備校驗。", "entities": [{"start": 0, "end": 10, "type": "ORG"}], "category": "boundary_trap"}
+{"id": "g117", "text": "高明表示測試報告將於本週五前完成簽核程序。", "entities": [{"start": 0, "end": 2, "type": "PERSON"}], "category": "boundary_trap"}
+{"id": "g118", "text": "白露負責彙整這一季的市場價格波動觀察資料。", "entities": [{"start": 0, "end": 2, "type": "PERSON"}], "category": "boundary_trap"}
+{"id": "g119", "text": "亞創電本週股價受記憶體報價回升帶動走高。", "entities": [{"start": 0, "end": 3, "type": "ORG"}], "category": "boundary_trap"}
+{"id": "g120", "text": "研究報告指出，亞創電的先進封裝訂單能見度已達明年。", "entities": [{"start": 7, "end": 10, "type": "ORG"}], "category": "boundary_trap"}
