@@ -2,7 +2,9 @@
 
 用法：
     uv run python benchmarks/run_ner_benchmark.py                # 只跑 GLiNER
-    uv run python benchmarks/run_ner_benchmark.py --engines gliner,ckip
+    uv run python benchmarks/run_ner_benchmark.py --engines gliner,ckip,both
+
+引擎 both = GLiNER 與 CKIP 聯集（CompositeNerEngine），對應設定裡的「加開 CKIP」。
 
 結果寫入 benchmarks/results.md。決策規則見 benchmarks/README.md。
 """
@@ -38,6 +40,12 @@ def load_engine(name: str):
         from safepaste.detect.ner.ckip_hf import CkipHfEngine
 
         return CkipHfEngine()
+    if name == "both":
+        from safepaste.detect.ner.ckip_hf import CkipHfEngine
+        from safepaste.detect.ner.composite import CompositeNerEngine
+        from safepaste.detect.ner.gliner_onnx import GlinerOnnxEngine
+
+        return CompositeNerEngine([GlinerOnnxEngine(), CkipHfEngine()])
     raise SystemExit(f"未知引擎：{name}")
 
 

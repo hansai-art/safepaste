@@ -8,7 +8,6 @@ from __future__ import annotations
 import logging
 
 from safepaste.config import get_config
-from safepaste.constants import LLM_MODEL_BY_RAM
 from safepaste.detect.registry import build_default_detectors
 
 log = logging.getLogger(__name__)
@@ -36,61 +35,76 @@ def update_settings(patch: dict[str, object]) -> dict[str, object]:
     return get_settings()
 
 
-def total_ram_gb() -> int:
-    import subprocess
-
-    try:
-        out = subprocess.run(
-            ["sysctl", "-n", "hw.memsize"], capture_output=True, text=True, timeout=5
-        )
-        if out.returncode == 0 and out.stdout.strip().isdigit():
-            return int(out.stdout.strip()) // (1024**3)
-    except (OSError, subprocess.SubprocessError):
-        pass
-    try:
-        import os
-
-        return (os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")) // (1024**3)
-    except (ValueError, OSError, AttributeError):
-        return 0
-
-
 def recommended_llm_model() -> str:
-    ram = total_ram_gb()
-    for min_gb, model in LLM_MODEL_BY_RAM:
-        if ram >= min_gb:
-            return model
-    return LLM_MODEL_BY_RAM[-1][1]
+    """依實體記憶體推薦複核模型。
+
+    偵測邏輯只此一份（wizard.sysinfo），這裡不得再抄一份：曾經各有一份，而這邊那份
+    只認 macOS 的 sysctl，Windows 上必定回 0，於是永遠推薦最小的模型，把第三道防線
+    無聲降級成低配版本 — 與 resolve_model_tag 修掉的是同一類錯。
+    """
+    from safepaste.wizard.sysinfo import recommend_llm_model
+
+    return recommend_llm_model()
 
 
 def build_detectors():
     return build_default_detectors()
 
 
-def build_ner_engine():
-    """回傳可用的 NER 引擎；不可用回 None（上層標 degraded_ner）。"""
-    choice = get_settings()["ner_engine"]
-    if choice == "off":
-        return None
-    if choice == "ckip":
-        try:
-            from safepaste.detect.ner.ckip_hf import CkipHfEngine
-
-            engine = CkipHfEngine()
-            if engine.is_available():
-                return engine
-        except (ImportError, AttributeError, OSError) as exc:
-            log.warning("CKIP 引擎不可用：%s", exc)
+def _try_gliner():
     try:
         from safepaste.detect.ner.gliner_onnx import GlinerOnnxEngine
 
         engine = GlinerOnnxEngine()
         if engine.is_available():
             return engine
-        log.warning("GLiNER 權重未就緒，NER 降級")
+        log.warning("GLiNER 權重未就緒")
     except (ImportError, AttributeError, OSError) as exc:
         log.warning("GLiNER 引擎不可用：%s", exc)
     return None
+
+
+def _try_ckip():
+    try:
+        from safepaste.detect.ner.ckip_hf import CkipHfEngine
+
+        engine = CkipHfEngine()
+        if engine.is_available():
+            return engine
+        log.warning("CKIP 權重未就緒")
+    except (ImportError, AttributeError, OSError) as exc:
+        log.warning("CKIP 引擎不可用：%s", exc)
+    return None
+
+
+def build_ner_engine():
+    """回傳可用的 NER 引擎；不可用回 None（上層標 degraded_ner）。
+
+    設定值 "ckip" 的語意是「加上 CKIP」而非「換成 CKIP」：兩個模型的弱點落在不同
+    類別（見 detect/ner/composite.py 的數據），二選一會讓某一類的 recall 變差。
+    """
+    choice = get_settings()["ner_engine"]
+    if choice == "off":
+        return None
+
+    gliner = _try_gliner()
+    if choice != "ckip":
+        if gliner is None:
+            log.warning("NER 降級：沒有可用的偵測模型")
+        return gliner
+
+    ckip = _try_ckip()
+    available = [e for e in (gliner, ckip) if e is not None]
+    if not available:
+        log.warning("NER 降級：沒有可用的偵測模型")
+        return None
+    if len(available) == 1:
+        log.warning("聯集模式只有一個引擎可用，覆蓋率低於預期")
+        return available[0]
+
+    from safepaste.detect.ner.composite import CompositeNerEngine
+
+    return CompositeNerEngine(available)
 
 
 def resolve_model_tag(wanted: str, installed: list[str]) -> str | None:
