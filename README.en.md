@@ -81,14 +81,22 @@ Both tables above score sentence by sentence, which flatters the tool. In a real
 
 So there is a second set: 7 complete fictional business documents ([hard set](benchmarks/hard_set/hard_documents.jsonl)) covering meeting minutes, a contract summary, a quotation, an email thread, an internal memo, a financial summary, and a complaint record, with 118 entities across 45 people and companies. It also scores per person or company, where covering every mention is required to pass:
 
-| | Per-mention recall | Per person / company fully covered |
+The scoring changes too. The tables above ask whether the detector drew the right box. This one asks **the question that actually matters: after processing, is the sensitive string still there?** The pipeline runs end to end and every sensitive string is checked against the resulting text ([run_leak_benchmark.py](benchmarks/run_leak_benchmark.py)).
+
+| Configuration | Sensitive strings not leaked | People / companies fully clean |
 |---|---|---|
-| Defense line 1 only | 0.856 | 68.9% (31/45) |
-| With line 2 variant expansion | **0.924** | **84.4% (38/45)** |
+| Default (GLiNER) | 95.8% (113/118) | 91.1% (41/45) |
+| With CKIP union | **99.2% (117/118)** | **97.8% (44/45)** |
 
-The misses cluster in one place: title abbreviations (林經理), nicknames (佳穎), English given names (Amy), company short forms (昌隆). Full names are almost always caught. So defense line 2 derives those forms from the full names it did catch, keeps only candidates that **actually appear in this document**, and lets the mapping sweep cover them. This costs nothing in noise: false positives stayed at 16 and precision edged up from 0.863 to 0.872.
+The misses cluster in one place: title abbreviations (林經理), nicknames (佳穎), English given names (Amy), company short forms (昌隆). Full names are almost always caught. So defense line 2 derives those forms from the full names it did catch, keeps only candidates that **actually appear in this document**, and lets the mapping sweep cover them. This costs nothing in noise.
 
-Taiwan's unified business numbers, national IDs, mobile and landline numbers, and emails go through rules with statutory checksums and score 1.000 on this set with zero misses. **All residual risk sits in person and company names.**
+With the default engine, 5 strings survive across all 7 documents. With CKIP, 1 does: a nickname that appears exactly once, in a document that never spells out the corresponding full name. Nothing can be derived from that, so it is left to lines 3 and 4.
+
+**If you work with real Chinese business documents, turn CKIP on.** It takes the leak rate from 4.2% to 0.8%. It is GPL-3.0, unlike this tool's MIT license, so it is not installed by default, but that gap is worth the one-time consent.
+
+Taiwan's unified business numbers, national IDs, mobile and landline numbers, and emails go through rules with statutory checksums and leak nothing on this set. **All residual risk sits in person and company names.**
+
+(Span-level detection accuracy is recorded separately in [hard_results.md](benchmarks/hard_results.md). Those numbers read more pessimistic than the table above, because span matching also fails a span whose text was covered but whose type label was wrong. For whether something leaks, use the table above.)
 
 ## Install
 
@@ -149,7 +157,7 @@ Copy the coded text and paste it wherever you like. The tool never sends anythin
 
 Know these before you recommend the tool to a security team:
 
-1. **Detection misses things, and we can tell you which kind.** On the 7-document set, after all four lines, 15.6% of people and companies still have at least one form uncovered, roughly 1.3 spots per document for a human to catch. The misses cluster in nicknames, title abbreviations, and company short forms. **Review with those specifically in mind rather than checking whether full names leaked**, because full names almost never do.
+1. **Detection misses things, and we can tell you which kind.** On the 7-document set, after the three automatic lines, 8.9% of people and companies still have something left in the clear with the default engine, 2.2% with CKIP added. The misses cluster in nicknames, title abbreviations, and company short forms. **Review with those specifically in mind rather than checking whether full names leaked**, because full names almost never do.
 2. **Context can give it away.** Replacing a name with "公司A" does not help if the text says "the world's largest foundry". Line 3 flags such clues but cannot catch them all.
 3. **If the numbers themselves are the secret, renaming does not protect them.** Revenue and cost figures go out as-is.
 4. **A compromised machine is out of scope.** The mapping lives in your home directory; pair this with full-disk encryption.
