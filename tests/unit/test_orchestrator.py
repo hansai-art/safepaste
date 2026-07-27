@@ -102,6 +102,35 @@ class TestDegraded:
         assert report is None
 
 
+    async def test_llm_failure_degrades_instead_of_failing_the_run(self, tmp_path):
+        """第三道防線壞掉不能連累前兩道的成果。
+
+        實測踩過：Ollama 在記憶體吃緊時逾時，整趟 run 直接 ERROR，
+        使用者連已經替換好的文字都拿不到。它只加警示、不當閘門，壞了就降級。
+        """
+
+        class ExplodingLlm:
+            def review(self, blocks, known_codes):
+                raise RuntimeError("連不上 Ollama：timed out")
+
+        store = MappingStore(tmp_path / "proj" / "mapping.json")
+        orch = Orchestrator(
+            detectors=build_default_detectors(),
+            ner_engine=DictionaryNerEngine({"王測明": EntityType.PERSON}),
+            store=store,
+            llm=ExplodingLlm(),
+        )
+        run, blocks, report = await orch.run(make_doc("王測明的手機是0912-345-678。"))
+
+        assert run.stage == Stage.AWAIT_HUMAN
+        assert run.error is None
+        assert run.degraded_llm is True
+        assert report is None
+        # 前兩道防線的成果必須完好保留
+        assert "王測明" not in blocks[0].text
+        assert "0912-345-678" not in blocks[0].text
+
+
 class TestSweepSecondLine:
     async def test_missed_entity_is_caught_and_fixed(self, tmp_path):
         """entries 已有「林測芳」但偵測層漏抓：第二道防線補抓、替換、記錄，不讓流程失敗。

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import uuid
 from collections.abc import Sequence
 from datetime import UTC, datetime
@@ -26,6 +27,8 @@ from safepaste.pipeline.progress import ProgressBus
 from safepaste.replace.plain import pseudonymize_blocks
 from safepaste.replace.plan import build_replacement_plan
 from safepaste.sweep.residual import SweepError, enforce
+
+log = logging.getLogger(__name__)
 
 _CHUNK_MAX = 512
 _CHUNK_OVERLAP = 50
@@ -146,8 +149,18 @@ class Orchestrator:
         else:
             self._emit(Stage.LLM_REVIEW, 0.0, "本地 LLM 複核")
             known_codes = [entry.code for entry in self.store.active_entries()]
-            report = self.llm.review(blocks, known_codes)
-            self._emit(Stage.LLM_REVIEW, 1.0, f"複核完成：{len(report.leaks)} 疑似殘留")
+            try:
+                report = self.llm.review(blocks, known_codes)
+            except Exception as exc:
+                # 第三道防線只加警示、不當閘門，所以它壞掉不能讓整份文件分析失敗：
+                # 前兩道防線已經替換完、回掃完，第四道防線（人）也還在。
+                # 實測就踩到：Ollama 在記憶體吃緊時逾時，一個 timeout 讓整趟 run 直接 ERROR，
+                # 使用者失去的是已經做好的替換結果，而不只是失去建議。
+                run.degraded_llm = True
+                log.warning("LLM 複核失敗，降級跳過：%s", exc)
+                self._emit(Stage.LLM_REVIEW, 1.0, f"複核失敗，已跳過：{exc}")
+            else:
+                self._emit(Stage.LLM_REVIEW, 1.0, f"複核完成：{len(report.leaks)} 疑似殘留")
 
         # AWAIT_HUMAN：等待人工複核
         run.stage = Stage.AWAIT_HUMAN

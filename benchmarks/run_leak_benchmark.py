@@ -66,8 +66,8 @@ def build_engine(choice: str):
     return CompositeNerEngine([gliner, ckip])
 
 
-async def leaks_for_doc(doc: dict, engine) -> tuple[list[dict], str]:
-    """回傳 (仍然外洩的標準答案清單, 替換後全文)。"""
+async def leaks_for_doc(doc: dict, engine, llm=None) -> tuple[list[dict], str, list[str]]:
+    """回傳 (仍然外洩的標準答案清單, 替換後全文, 第三道防線回報的漏網字串)。"""
     store = MappingStore(Path(tempfile.mkdtemp()) / "mapping.json")
     parsed = ParsedDocument(
         doc_id=doc["doc_id"],
@@ -77,9 +77,13 @@ async def leaks_for_doc(doc: dict, engine) -> tuple[list[dict], str]:
         blocks=[TextBlock(block_id="b0", text=doc["text"])],
     )
     orch = Orchestrator(
-        detectors=build_default_detectors(), ner_engine=engine, store=store, llm=None
+        detectors=build_default_detectors(), ner_engine=engine, store=store, llm=llm
     )
-    _run, blocks, _report = await orch.run(parsed)
+    run, blocks, report = await orch.run(parsed)
+    # 管線遇到 LLM 失敗會降級跳過（第三道防線只加警示、不當閘門），這對產品是對的，
+    # 但對量測是災難：靜悄悄的逾時會被記成「一個都沒指出來」，把成績寫低。
+    if llm is not None and run.degraded_llm:
+        raise RuntimeError(f"{doc['doc_id']}：第三道防線降級了，這批數字不能採信")
     out = "".join(b.text for b in blocks)
 
     leaked = []
@@ -87,19 +91,42 @@ async def leaks_for_doc(doc: dict, engine) -> tuple[list[dict], str]:
         surface = doc["text"][gold["start"] : gold["end"]]
         if surface in out:
             leaked.append({**gold, "surface": surface})
-    return leaked, out
+    reported = [leak.text for leak in report.leaks] if report else []
+    return leaked, out, reported
 
 
-def measure(engine, docs: list[dict]) -> dict:
+def measure(engine, docs: list[dict], llm=None) -> dict:
     start = time.monotonic()
     total = leaked_total = 0
+    # 第三道防線的成績：殘留字串它指出了幾個，以及回報裡有多少是雜訊
+    llm_caught: list[dict] = []
+    llm_missed: list[dict] = []
+    llm_noise: list[dict] = []
     by_type: dict[str, dict[str, int]] = defaultdict(lambda: {"n": 0, "leaked": 0})
     group_rows: list[dict] = []
     leaked_rows: list[dict] = []
 
     for doc in docs:
-        leaked, _out = asyncio.run(leaks_for_doc(doc, engine))
+        leaked, _out, reported = asyncio.run(leaks_for_doc(doc, engine, llm))
         leaked_keys = {(g["start"], g["end"]) for g in leaked}
+
+        if llm is not None:
+            hit_by_report: set[str] = set()
+            for g in leaked:
+                surface = g["surface"]
+                # 指到就算：模型回報的字串可能帶上下文，只要包住殘留字串就算指認成功
+                match = next((r for r in reported if surface in r), None)
+                row = {"doc_id": doc["doc_id"], "text": surface, "type": g["type"]}
+                if match is None:
+                    llm_missed.append(row)
+                else:
+                    hit_by_report.add(match)
+                    llm_caught.append({**row, "reported_as": match})
+            llm_noise.extend(
+                {"doc_id": doc["doc_id"], "text": r}
+                for r in reported
+                if r not in hit_by_report
+            )
 
         groups: dict[str, list[dict]] = defaultdict(list)
         for gold in doc["entities"]:
@@ -143,6 +170,14 @@ def measure(engine, docs: list[dict]) -> dict:
         "n_groups": len(group_rows),
         "leaked_rows": leaked_rows,
         "dirty_groups": [r for r in group_rows if not r["clean"]],
+        "llm": None
+        if llm is None
+        else {
+            "model": getattr(llm, "model", "?"),
+            "caught": llm_caught,
+            "missed": llm_missed,
+            "noise": llm_noise,
+        },
     }
 
 
@@ -185,23 +220,70 @@ def section(res: dict, docs: list[dict]) -> list[str]:
             ms = "、".join(f"{'✗' if m['leaked'] else '✓'}「{m['text']}」" for m in r["mentions"])
             out.append(f"| {r['doc_id']} | {r['group']} | {ms} |")
         out.append("")
+
+    llm = res["llm"]
+    if llm is not None:
+        n_leak = len(llm["caught"]) + len(llm["missed"])
+        rate = len(llm["caught"]) / n_leak if n_leak else 1.0
+        out.append(f"### 第三道防線（{llm['model']}）")
+        out.append("")
+        out.append(
+            "第三道防線只提示不替換，所以它的成績不是「擋掉多少」，而是"
+            "「上面那些殘留，它有沒有指給人看」。"
+        )
+        out.append("")
+        out.append(f"- 殘留字串指認率：**{rate:.0%}**（{len(llm['caught'])}/{n_leak}）")
+        out.append(f"- 另外回報 {len(llm['noise'])} 筆非殘留項目（複核者要多看的雜訊）")
+        out.append("")
+        if llm["caught"]:
+            out.append("指認成功：")
+            for row in llm["caught"]:
+                out.append(f"- {row['doc_id']} 「{row['text']}」→ 回報為 `{row['reported_as']}`")
+            out.append("")
+        if llm["missed"]:
+            out.append("沒指出來：")
+            for row in llm["missed"]:
+                out.append(f"- {row['doc_id']} 「{row['text']}」（{row['type']}）")
+            out.append("")
+        if llm["noise"]:
+            out.append("雜訊：")
+            for row in llm["noise"]:
+                out.append(f"- {row['doc_id']} `{row['text']}`")
+            out.append("")
     return out
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--engines", default="gliner,both")
+    parser.add_argument(
+        "--llm",
+        action="store_true",
+        help="同時跑第三道防線，量它對殘留的指認率（需 Ollama；只跑第一個設定）",
+    )
     args = parser.parse_args()
+
+    llm = None
+    if args.llm:
+        from safepaste.server.engines import build_llm_reviewer
+
+        llm = build_llm_reviewer()
+        if llm is None:
+            print("Ollama 未就緒或模型未安裝，無法量第三道防線")
+            return 1
 
     docs = load_docs()
     results = []
-    for choice in [c.strip() for c in args.engines.split(",") if c.strip()]:
+    for index, choice in enumerate([c.strip() for c in args.engines.split(",") if c.strip()]):
         engine = build_engine(choice)
         if engine is None:
             print("NER 權重未就緒，先跑安裝精靈或 scripts/gliner_smoke.py")
             return 1
         print(f"跑 {engine.display_name} …")
-        results.append(measure(engine, docs))
+        # 第三道防線只量第一個設定。兩個理由：
+        # 一是覆蓋率高的設定殘留只剩 1 個，「指認率 1/1」這種分母沒有意義；
+        # 二是 8 GB 機器上同時扛 GLiNER + CKIP + Ollama 會讓 Ollama 逾時，整批數字報廢。
+        results.append(measure(engine, docs, llm if index == 0 else None))
 
     out: list[str] = []
     out.append("# 洩漏量測結果（跑真正的管線，檢查輸出文字有沒有殘留）")

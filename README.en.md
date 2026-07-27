@@ -92,6 +92,8 @@ The misses cluster in one place: title abbreviations (林經理), nicknames (佳
 
 With the default engine, 5 strings survive across all 7 documents. With CKIP, 1 does: a nickname that appears exactly once, in a document that never spells out the corresponding full name. Nothing can be derived from that, so it is left to lines 3 and 4.
 
+Defense line 3 picks up from there. It never replaces anything, it only points at suspicious strings for a human to judge, so its score is a hit rate on the residue: on the smallest model, the one only low-memory machines fall back to (phi4-mini, 2.5 GB), it **points out 3 of the 5 remaining leaks**, while also reporting 5 things that were not leaks. The two it misses are a company name that detection missed entirely and a city name. So it covers the class that is hardest to derive automatically (given name without surname, nicknames), but not all of it, which is exactly why line 4 is a human. A larger review model should do better, but this development machine has 8 GB of RAM, and unmeasured numbers do not go in this README. (To reproduce this paragraph: `python benchmarks/run_leak_benchmark.py --engines gliner --llm`, which needs Ollama. The two configurations in the table above do not.)
+
 **If you work with real Chinese business documents, turn CKIP on.** It takes the leak rate from 4.2% to 0.8%. It is GPL-3.0, unlike this tool's MIT license, so it is not installed by default, but that gap is worth the one-time consent.
 
 Taiwan's unified business numbers, national IDs, mobile and landline numbers, and emails go through rules with statutory checksums and leak nothing on this set. **All residual risk sits in person and company names.**
@@ -161,7 +163,7 @@ Know these before you recommend the tool to a security team:
 2. **Context can give it away.** Replacing a name with "公司A" does not help if the text says "the world's largest foundry". Line 3 flags such clues but cannot catch them all.
 3. **If the numbers themselves are the secret, renaming does not protect them.** Revenue and cost figures go out as-is.
 4. **A compromised machine is out of scope.** The mapping lives in your home directory; pair this with full-disk encryption.
-5. **Small review models are noisy.** On low-memory machines the wizard falls back to a smaller model, which may report the already-substituted codes as leaks. Those show up tagged "not located" on the review page and can be skipped.
+5. **Small review models are noisy.** On low-memory machines the wizard falls back to a smaller model, and line 3 will then flag things that are not sensitive at all: in testing, mostly document headings and field labels ("Item detail", "Complaint record"). Whole sentences, whole table rows, and anything containing an already-substituted code are filtered out in code and never shown. Treat what remains as "worth a second look", not as a to-do list.
 
 The accurate pitch is "greatly reduces the exposure surface and shows you the residual risk", not "zero risk". This tool is built to **cut the human review workload substantially**, not to replace human review.
 

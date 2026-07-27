@@ -75,6 +75,53 @@ class TestBasic:
         assert report.leaks[0].suggested_type is None
 
 
+class TestNonEntityRejection:
+    """小模型會回整句、整行表格、含代碼的句子（實測 phi4-mini 雜訊 34 筆的主要來源）。
+
+    這些不是漏網指認，拿去原文也定位不到，只會稀釋複核者的注意力，所以在程式碼擋掉。
+    """
+
+    def test_sentence_and_row_and_code_bearing_are_dropped(self):
+        payload = LlmReviewPayload(
+            leaks=[
+                LlmLeakItem(text="案件編號：CS-2026-3312", reason="整行欄位", suggested_type=None),
+                LlmLeakItem(text="本約總價金為新台幣三百八十萬元整，", reason="整句", suggested_type=None),
+                LlmLeakItem(text="聯絡人 | 偉成", reason="整格表格", suggested_type="PERSON"),
+                LlmLeakItem(text="由客戶A負責本案", reason="含已置換代碼", suggested_type=None),
+                LlmLeakItem(text="偉成", reason="只有名沒有姓", suggested_type="PERSON"),
+            ],
+            risks=[],
+        )
+        client = FakeClient([payload])
+        reviewer = OllamaReviewer(client, "fake-model")
+
+        report = reviewer.review(_blocks("由客戶A負責本案"), known_codes=["客戶A"])
+
+        assert [leak.text for leak in report.leaks] == ["偉成"]
+
+    def test_over_long_text_dropped(self):
+        payload = LlmReviewPayload(
+            leaks=[LlmLeakItem(text="甲" * 41, reason="整段", suggested_type=None)],
+            risks=[],
+        )
+        reviewer = OllamaReviewer(FakeClient([payload]), "fake-model")
+        assert reviewer.review(_blocks("text"), known_codes=[]).leaks == []
+
+    def test_legitimate_long_entities_survive(self):
+        """公司全名與 email 是合法的長字串，不能被長度或標點守門誤殺。"""
+        payload = LlmReviewPayload(
+            leaks=[
+                LlmLeakItem(text="昌隆國際企業股份有限公司", reason="公司全名", suggested_type="ORG"),
+                LlmLeakItem(text="chang.long@example.com.tw", reason="信箱", suggested_type="EMAIL"),
+                LlmLeakItem(text="采風國際貿易有限公司（采風）", reason="全稱加簡稱", suggested_type="ORG"),
+            ],
+            risks=[],
+        )
+        reviewer = OllamaReviewer(FakeClient([payload]), "fake-model")
+        report = reviewer.review(_blocks("text"), known_codes=[])
+        assert len(report.leaks) == 3
+
+
 class TestChunkingAndDedup:
     def test_multiple_chunks_dedup_across_chunks(self):
         payload1 = LlmReviewPayload(
