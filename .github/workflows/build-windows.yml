@@ -1,0 +1,98 @@
+name: Build Windows installer
+
+# 為什麼有這支：Windows 使用者要的是「下載、雙擊、能用」，不是「先裝 uv 再 uv tool install」。
+# 專案沒有 Windows 機器可以打包，所以借 GitHub 的 windows-latest runner 建，順便在同一台跑起來驗。
+#
+# 額度帳（CLAUDE.md 章節 GGG / 規則 57）：
+#   Actions storage：本工作流程「不上傳任何 artifact」，同時存在量 = 0 MB。
+#     手動觸發時只建 + 冒煙測試，產物留在 runner 上隨 job 消滅；
+#     打 tag 時直接把安裝檔掛到 GitHub Release（release 資產不計入 Actions storage 額度）。
+#   Actions 分鐘：只有 workflow_dispatch 與 v* tag 會跑，不綁 push / PR。
+#     單次約 8 分鐘 × Windows 計費倍率 2 = 約 16 分鐘額度，一個月發 10 次版約 160 分鐘。
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          uv sync
+          uv pip install pyinstaller
+
+      - name: Build with PyInstaller
+        run: uv run pyinstaller --noconfirm --clean packaging/safepaste.spec
+
+      # 冒煙測試的重點不是「有沒有產生檔案」，而是「凍結後還能不能起得來」。
+      # 打包最常見的壞法是 static/ 或 i18n/ 沒被收進去、uvicorn 的字串載入找不到模組，
+      # 這兩種都只有在真的啟動、真的打 API 的時候才會現形。
+      - name: Smoke test (launch and hit the API)
+        shell: pwsh
+        run: |
+          $exe = "dist\safepaste\safepaste.exe"
+          & $exe --version
+          if ($LASTEXITCODE -ne 0) { throw "--version failed" }
+
+          $proc = Start-Process -FilePath $exe -ArgumentList "--port","8632","--no-browser" -PassThru
+          try {
+            $ok = $false
+            foreach ($i in 1..30) {
+              Start-Sleep -Seconds 2
+              try {
+                $health = Invoke-RestMethod -Uri "http://127.0.0.1:8632/api/health" -TimeoutSec 5
+                if ($health) { $ok = $true; break }
+              } catch { }
+            }
+            if (-not $ok) { throw "server did not answer /api/health" }
+
+            # 前端與語系檔是最容易漏收的兩塊，分開驗
+            $index = Invoke-WebRequest -Uri "http://127.0.0.1:8632/" -TimeoutSec 10
+            if ($index.StatusCode -ne 200) { throw "index page failed" }
+            $i18n = Invoke-RestMethod -Uri "http://127.0.0.1:8632/api/i18n/zh_TW" -TimeoutSec 10
+            if (-not $i18n) { throw "i18n bundle missing" }
+            Write-Host "smoke test passed"
+          } finally {
+            if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+          }
+
+      - name: Read version
+        id: version
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path pyproject.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          "value=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Build installer with Inno Setup
+        shell: pwsh
+        run: |
+          # runner image 目前內建 Inno Setup，但那是 image 的實作細節不是契約，
+          # 哪天拿掉就整條發佈線斷掉，所以找不到就自己裝。
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            Write-Host "Inno Setup not found on the image, installing"
+            choco install innosetup --no-progress -y
+          }
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe still missing at $iscc" }
+          & $iscc /DMyAppVersion=${{ steps.version.outputs.value }} packaging\safepaste.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+          Get-Item packaging\Output\safepaste-setup.exe | Select-Object Name,Length
+
+      - name: Attach installer to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: packaging/Output/safepaste-setup.exe
