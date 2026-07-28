@@ -5,7 +5,7 @@
 把客戶名、統編、身分證這些敏感資料留在自己電腦裡，只把「代號版」貼給雲端 AI 分析，拿回結果再自動換回真名。
 
 <p align="center">
-  <a href="https://github.com/hansai-art/safepaste/releases/latest/download/safepaste-setup.exe"><img alt="下載 Windows 安裝檔" src="https://img.shields.io/badge/Windows-%E4%B8%8B%E8%BC%89%E5%AE%89%E8%A3%9D%E6%AA%94-0078D4?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="https://github.com/hansai-art/safepaste/releases/latest/download/safepaste-setup.exe"><img alt="下載 Windows 安裝檔" src="https://img.shields.io/badge/Windows-%E4%B8%8B%E8%BC%89%E5%AE%89%E8%A3%9D%E6%AA%94-0078D4?style=for-the-badge&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0zIDNoOHY4SDN6TTEzIDNoOHY4aC04ek0zIDEzaDh2OEgzek0xMyAxM2g4djhoLTh6Ii8%2BPC9zdmc%2B"></a>
   <a href="#macos"><img alt="macOS 安裝" src="https://img.shields.io/badge/macOS-%E5%AE%89%E8%A3%9D%E6%8C%87%E4%BB%A4-000000?style=for-the-badge&logo=apple&logoColor=white"></a>
   <a href="#方法一請-ai-幫你裝"><img alt="請 AI 幫你裝" src="https://img.shields.io/badge/%E8%AB%8B%20AI-%E5%B9%AB%E4%BD%A0%E8%A3%9D-D97757?style=for-the-badge&logo=anthropic&logoColor=white"></a>
 </p>

@@ -5,7 +5,7 @@
 Keep client names, tax IDs, and national ID numbers on your own machine. Send only a coded version to cloud AI, then restore the real names from the reply, locally.
 
 <p align="center">
-  <a href="https://github.com/hansai-art/safepaste/releases/latest/download/safepaste-setup.exe"><img alt="Download the Windows installer" src="https://img.shields.io/badge/Windows-Download%20installer-0078D4?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="https://github.com/hansai-art/safepaste/releases/latest/download/safepaste-setup.exe"><img alt="Download the Windows installer" src="https://img.shields.io/badge/Windows-Download%20installer-0078D4?style=for-the-badge&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0zIDNoOHY4SDN6TTEzIDNoOHY4aC04ek0zIDEzaDh2OEgzek0xMyAxM2g4djhoLTh6Ii8%2BPC9zdmc%2B"></a>
   <a href="#macos"><img alt="macOS install" src="https://img.shields.io/badge/macOS-Install%20commands-000000?style=for-the-badge&logo=apple&logoColor=white"></a>
   <a href="#option-1-let-an-ai-install-it-for-you"><img alt="Let an AI install it" src="https://img.shields.io/badge/Ask%20an%20AI-to%20install%20it-D97757?style=for-the-badge&logo=anthropic&logoColor=white"></a>
 </p>
