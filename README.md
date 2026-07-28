@@ -4,6 +4,12 @@
 
 把客戶名、統編、身分證這些敏感資料留在自己電腦裡，只把「代號版」貼給雲端 AI 分析，拿回結果再自動換回真名。
 
+<p align="center">
+  <a href="https://github.com/hansai-art/safepaste/releases/latest/download/safepaste-setup.exe"><img alt="下載 Windows 安裝檔" src="https://img.shields.io/badge/Windows-%E4%B8%8B%E8%BC%89%E5%AE%89%E8%A3%9D%E6%AA%94-0078D4?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="#macos"><img alt="macOS 安裝" src="https://img.shields.io/badge/macOS-%E5%AE%89%E8%A3%9D%E6%8C%87%E4%BB%A4-000000?style=for-the-badge&logo=apple&logoColor=white"></a>
+  <a href="#方法一請-ai-幫你裝"><img alt="請 AI 幫你裝" src="https://img.shields.io/badge/%E8%AB%8B%20AI-%E5%B9%AB%E4%BD%A0%E8%A3%9D-D97757?style=for-the-badge&logo=anthropic&logoColor=white"></a>
+</p>
+
 [English](README.en.md) ・ [使用手冊](docs/tutorial.zh-TW.md) ・ [產品規格](docs/PRD.md) ・ [威脅模型](docs/threat-model.md)
 
 ![複核頁面](docs/images/03-review.png)
@@ -102,6 +108,28 @@ CKIP 授權是 GPL-3.0，與本工具的 MIT 不同，所以是選配、預設�
 
 ## 安裝
 
+三種方式，挑一種就好。不確定選哪個就用方法一。
+
+### 方法一：請 AI 幫你裝
+
+複製下面整段，貼給 Claude Code、ChatGPT、Gemini 或任何能操作你電腦的 AI 助理：
+
+```text
+請幫我在這台電腦安裝「安心貼 safepaste」：https://github.com/hansai-art/safepaste
+
+步驟：
+1. 先確認我的作業系統是 macOS 還是 Windows
+2. macOS：先裝 uv（curl -LsSf https://astral.sh/uv/install.sh | sh），
+   再執行 uv tool install git+https://github.com/hansai-art/safepaste
+3. Windows：直接下載並執行安裝檔
+   https://github.com/hansai-art/safepaste/releases/latest/download/safepaste-setup.exe
+4. 裝好後啟動 safepaste，告訴我瀏覽器要開哪個網址
+
+如果遇到 PATH 沒設好、權限不足、或防毒軟體攔截，請直接告訴我該怎麼處理，不要跳過。
+這是一個完全離線的本地工具，安裝過程不需要我提供任何帳號密碼，
+如果有任何步驟要求輸入帳密，請先停下來問我。
+```
+
 ### macOS
 
 ```bash
@@ -115,9 +143,21 @@ uv tool install git+https://github.com/hansai-art/safepaste
 safepaste
 ```
 
+macOS 目前沒有 .dmg 安裝檔，只有上面這三行指令。
+
 ### Windows
 
-見 [Windows 安裝指引](docs/install.windows.md)。
+**[下載 safepaste-setup.exe](https://github.com/hansai-art/safepaste/releases/latest/download/safepaste-setup.exe)**，雙擊安裝，從開始功能表啟動。不需要系統管理員權限，也不需要先裝 Python。
+
+第一次執行時 Windows 可能會跳出藍色的「Windows 已保護您的電腦」畫面，這是因為安裝檔沒有購買程式碼簽章憑證，不是偵測到病毒。點「其他資訊」再點「仍要執行」即可。逐步畫面說明與疑難排解見 [Windows 安裝指引](docs/install.windows.md)。
+
+如果你的公司禁止安裝未簽章程式，用 PowerShell 走跟 macOS 一樣的指令路線：
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+uv tool install git+https://github.com/hansai-art/safepaste
+safepaste
+```
 
 ### 第一次啟動：安裝精靈
 

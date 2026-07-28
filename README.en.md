@@ -4,6 +4,12 @@
 
 Keep client names, tax IDs, and national ID numbers on your own machine. Send only a coded version to cloud AI, then restore the real names from the reply, locally.
 
+<p align="center">
+  <a href="https://github.com/hansai-art/safepaste/releases/latest/download/safepaste-setup.exe"><img alt="Download the Windows installer" src="https://img.shields.io/badge/Windows-Download%20installer-0078D4?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="#macos"><img alt="macOS install" src="https://img.shields.io/badge/macOS-Install%20commands-000000?style=for-the-badge&logo=apple&logoColor=white"></a>
+  <a href="#option-1-let-an-ai-install-it-for-you"><img alt="Let an AI install it" src="https://img.shields.io/badge/Ask%20an%20AI-to%20install%20it-D97757?style=for-the-badge&logo=anthropic&logoColor=white"></a>
+</p>
+
 [繁體中文](README.md) ・ [Product spec](docs/PRD.md) ・ [Threat model](docs/threat-model.md)
 
 ![Review page](docs/images/03-review.png)
@@ -102,6 +108,29 @@ Taiwan's unified business numbers, national IDs, mobile and landline numbers, an
 
 ## Install
 
+Three ways, pick one. If you are not sure, use option 1.
+
+### Option 1: let an AI install it for you
+
+Copy the block below and paste it to Claude Code, ChatGPT, Gemini, or any AI assistant that can operate your computer:
+
+```text
+Please install "safepaste" on this computer: https://github.com/hansai-art/safepaste
+
+Steps:
+1. First check whether I am on macOS or Windows
+2. macOS: install uv (curl -LsSf https://astral.sh/uv/install.sh | sh),
+   then run uv tool install git+https://github.com/hansai-art/safepaste
+3. Windows: download and run the installer
+   https://github.com/hansai-art/safepaste/releases/latest/download/safepaste-setup.exe
+4. Once installed, start safepaste and tell me which URL to open in my browser
+
+If you hit a PATH problem, a permissions problem, or antivirus interference, tell me
+how to handle it rather than skipping it. This is a fully offline local tool and the
+installation never needs an account or password from me, so if any step asks for
+credentials, stop and ask me first.
+```
+
 ### macOS
 
 ```bash
@@ -115,9 +144,21 @@ uv tool install git+https://github.com/hansai-art/safepaste
 safepaste
 ```
 
+There is no .dmg for macOS, only the three commands above.
+
 ### Windows
 
-See [the Windows guide](docs/install.windows.md). Note: the automated flow is fully tested on macOS; the Windows steps follow the vendors' documentation but have not been verified step by step yet.
+**[Download safepaste-setup.exe](https://github.com/hansai-art/safepaste/releases/latest/download/safepaste-setup.exe)**, double-click it, then launch from the Start menu. No administrator rights needed, and no Python required.
+
+Windows may show a blue "Windows protected your PC" screen the first time. That is because the installer has no purchased code-signing certificate, not because anything was detected. Click "More info", then "Run anyway". Step-by-step screens and troubleshooting are in [the Windows guide](docs/install.windows.md).
+
+If your company blocks unsigned installers, use the command route in PowerShell instead:
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+uv tool install git+https://github.com/hansai-art/safepaste
+safepaste
+```
 
 ### First launch: setup wizard
 

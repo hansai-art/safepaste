@@ -69,6 +69,30 @@ jobs:
             if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
           }
 
+      # 啟動測試碰不到偵測引擎，而偵測引擎載不起來時管線是「降級」不是「報錯」，
+      # 所以少收了 onnxruntime 的打包檔會安靜地變成一個完全不做人名偵測的工具。
+      # 那是這個產品最嚴重的壞法，寧可在這裡用檔案存在與否擋掉。
+      - name: Verify the detection stack is inside the bundle
+        shell: pwsh
+        run: |
+          $required = @(
+            "dist\safepaste\_internal\onnxruntime\capi\onnxruntime_pybind11_state.pyd",
+            "dist\safepaste\_internal\onnxruntime\capi\onnxruntime_providers_shared.dll",
+            "dist\safepaste\_internal\safepaste\static\index.html",
+            "dist\safepaste\_internal\safepaste\i18n\zh_TW.json"
+          )
+          foreach ($path in $required) {
+            if (-not (Test-Path $path)) { throw "missing from bundle: $path" }
+            Write-Host "ok: $path"
+          }
+          if (-not (Get-ChildItem "dist\safepaste\_internal" -Filter "tokenizers*" -Recurse | Select-Object -First 1)) {
+            throw "tokenizers missing from bundle"
+          }
+          # GPL-3.0 的 CKIP 相依不得出現在 MIT 專案的發佈檔裡
+          foreach ($banned in @("torch", "transformers", "ckip_transformers")) {
+            if (Test-Path "dist\safepaste\_internal\$banned") { throw "GPL/heavy dep leaked into bundle: $banned" }
+          }
+
       - name: Read version
         id: version
         shell: pwsh
