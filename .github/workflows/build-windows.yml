@@ -115,8 +115,30 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
           Get-Item packaging\Output\safepaste-setup.exe | Select-Object Name,Length
 
+      # 安裝檔沒有程式碼簽章，Windows 會跳警告。安裝說明因此請使用者自己核對雜湊值，
+      # 那個指示只有在 release 頁面真的有雜湊值可以對照時才成立，所以由建置流程寫進去。
+      - name: Hash the installer
+        id: hash
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash packaging\Output\safepaste-setup.exe -Algorithm SHA256).Hash.ToLower()
+          "value=$h" >> $env:GITHUB_OUTPUT
+          Write-Host "sha256: $h"
+
       - name: Attach installer to release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: packaging/Output/safepaste-setup.exe
+          append_body: true
+          body: |
+
+            ### safepaste-setup.exe
+
+            Windows 安裝檔，不需要系統管理員權限。下載後可核對雜湊值：
+
+            ```
+            SHA-256: ${{ steps.hash.outputs.value }}
+            ```
+
+            安裝步驟與 SmartScreen 警告的處理方式見 [Windows 安裝指引](https://github.com/hansai-art/safepaste/blob/main/docs/install.windows.md)。

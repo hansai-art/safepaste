@@ -1,5 +1,47 @@
 # Windows 安裝指引（v0.2）
 
+有兩條路：**方式 A 下載安裝檔**（推薦，不需要懂技術），**方式 B 用指令安裝**（公司禁止安裝未簽章程式時走這條）。兩條路裝出來的東西一樣。
+
+---
+
+## 方式 A：下載安裝檔（推薦）
+
+### 1. 下載
+
+**[safepaste-setup.exe](https://github.com/hansai-art/safepaste/releases/latest/download/safepaste-setup.exe)**（約 48 MB）
+
+### 2. 雙擊執行，可能會看到藍色警告畫面
+
+Windows 會跳出「**Windows 已保護您的電腦**」。這不是偵測到病毒，是因為這個安裝檔沒有購買程式碼簽章憑證（一年數百美元，這個免費工具目前沒有買）。
+
+處理方式：點畫面上的「**其他資訊**」，下面會出現「**仍要執行**」按鈕，點它。
+
+不放心的話，可以先核對檔案的 SHA-256，與 [release 頁面](https://github.com/hansai-art/safepaste/releases/latest)上標示的值比對：
+
+```powershell
+Get-FileHash .\safepaste-setup.exe -Algorithm SHA256
+```
+
+### 3. 按完安裝精靈
+
+安裝位置預設在你自己的使用者資料夾底下，**不需要系統管理員權限**，公司電腦沒給你管理員帳號也裝得起來。
+
+### 4. 從開始功能表啟動「安心貼 safepaste」
+
+會跳出一個黑色的主控台視窗（那是正常的，它印出本機網址，出問題時回報 issue 要附上裡面的訊息），接著瀏覽器自動打開 `http://127.0.0.1:8632`。
+
+**這個視窗關掉工具就停了**，用完再關。
+
+### 5. 接著做第一次啟動的安裝精靈
+
+見下方「[安裝精靈會做的事](#安裝精靈會做的事)」。
+
+---
+
+## 方式 B：用指令安裝
+
+適用於公司政策禁止執行未簽章安裝檔的情況。
+
 > ⚠️ 狀態說明：安裝精靈的自動化流程（下載官方 `OllamaSetup.exe`、開啟安裝視窗、偵測安裝路徑、啟動 `ollama serve`）已依官方文件與原始碼查證寫成，並有單元測試覆蓋每個程式碼路徑（見 `tests/unit/test_wizard_install.py`），但**沒有 Windows 機器可以實機跑過**，以下未逐步驗證：
 > - `OllamaSetup.exe` 實際彈出的安裝精靈畫面、按鈕文字、跳出視窗的時間點
 > - Windows SmartScreen / 防毒軟體對本工具下載行為與 Ollama 安裝程式本身的實際攔截與提示措辭
@@ -7,14 +49,8 @@
 > - `ollama.exe serve` 用 `CREATE_NO_WINDOW` 背景啟動後，工作管理員 / 工作列的實際顯示行為
 >
 > 遇到問題請開 GitHub Issue，並附上安裝精靈卡住的畫面截圖與 `safepaste` 主控台輸出。
-
-## 需求
-
-- Windows 10/11（64-bit）
-- 記憶體 8 GB 以上（LLM 複核建議 16 GB）
-- 磁碟空間：工具本體 < 100 MB、NER 模型約 553 MB、複核模型 2.5 GB（phi4-mini）到 7.6 GB（gemma4:12b）
-
-## 步驟
+>
+> **已經在 Windows 上驗證過的部分**（每次打包都會自動重跑，見 `.github/workflows/build-windows.yml`）：安裝檔在 Windows 上建置成功、建出來的 `safepaste.exe` 能啟動、能回應 `/api/health`、能送出前端頁面與正體中文語系檔，且偵測引擎 onnxruntime 確實包在安裝檔裡。上面那四項未驗證的都與 **Ollama 安裝流程與系統提示措辭**有關，與工具本身能不能跑無關。
 
 ### 1. 安裝 uv（Python 工具管理器）
 
@@ -40,7 +76,15 @@ safepaste
 
 瀏覽器會自動開啟 `http://127.0.0.1:8632`，依畫面上的安裝精靈操作。
 
-### 4. 安裝精靈會做的事
+---
+
+## 需求
+
+- Windows 10/11（64-bit）
+- 記憶體 8 GB 以上（LLM 複核建議 16 GB）
+- 磁碟空間：工具本體 < 100 MB、NER 模型約 553 MB、複核模型 2.5 GB（phi4-mini）到 7.6 GB（gemma4:12b）
+
+## 安裝精靈會做的事
 
 精靈會逐項列出並徵求同意後下載：
 
@@ -55,7 +99,7 @@ safepaste
 
 拒絕安裝 Ollama 也能使用：第三道防線（LLM 複核）會停用，介面會持續顯示降級警示。
 
-### 5. 為什麼不用靜默安裝
+## 為什麼不用靜默安裝
 
 官方文件（<https://docs.ollama.com/windows>）只記載 `OllamaSetup.exe /DIR="路徑"` 可
 自訂安裝位置，並說明安裝「installs in your account without requiring Administrator
