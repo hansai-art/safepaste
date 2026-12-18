@@ -230,4 +230,4 @@ The CKIP Chinese model is an optional component under GPL-3.0, which differs fro
 
 ---
 
-**Author** Hans Lin (林思翰), AI director and developer, creator of AITerms.tw and key contributor to Taiwan.md. [About](https://www.techhanlin.tw/about-en/)
+**Author** Hans Lin (林思翰), AI director and developer, creator of AITerms.tw and contributor to Taiwan.md. [About](https://www.techhanlin.tw/about-en/)

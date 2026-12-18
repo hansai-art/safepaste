@@ -229,4 +229,4 @@ CKIP 中文模型為選配元件，授權是 GPL-3.0，與本工具的 MIT 不�
 
 ---
 
-**作者** 林思翰 Hans Lin，AI 導演與開發者，AITerms.tw 開發者，Taiwan.md 主要貢獻者。[完整經歷](https://www.techhanlin.tw/about/)
+**作者** 林思翰 Hans Lin，AI 導演與開發者，AITerms.tw 開發者，Taiwan.md 貢獻者。[完整經歷](https://www.techhanlin.tw/about/)
