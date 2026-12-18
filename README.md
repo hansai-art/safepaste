@@ -226,3 +226,7 @@ Python 3.12 + FastAPI，前端是零依賴的原生 JavaScript（沒有 build st
 MIT。目前免費開放給所有企業使用。
 
 CKIP 中文模型為選配元件，授權是 GPL-3.0，與本工具的 MIT 不同，啟用前介面會另外說明並請你確認。
+
+---
+
+**作者** 林思翰 Hans Lin，AI 導演與開發者，AITerms.tw 開發者，Taiwan.md 主要貢獻者。[完整經歷](https://www.techhanlin.tw/about/)

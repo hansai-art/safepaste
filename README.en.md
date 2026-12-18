@@ -227,3 +227,7 @@ See [NOTICE.md](NOTICE.md) for attributions.
 MIT. Currently free for any company to use.
 
 The CKIP Chinese model is an optional component under GPL-3.0, which differs from this project's MIT license; the UI explains this and asks for separate consent before enabling it.
+
+---
+
+**Author** Hans Lin (林思翰), AI director and developer, creator of AITerms.tw and key contributor to Taiwan.md. [About](https://www.techhanlin.tw/about-en/)
